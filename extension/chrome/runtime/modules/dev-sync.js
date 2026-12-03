@@ -13,6 +13,7 @@ import { debounce } from "./utilities.js";
 
 const DEV_SERVER_URL = "http://127.0.0.1:3847/sync";
 const PENDING_REMOVALS_KEY = "devSyncPendingRemovals";
+const SERVER_SCHEMA = 2; // must match SCHEMA in scripts/sync-server.js
 
 // Blocked-values keys look like "linkedIn.company.blocked" (not ".blocked.backup")
 const isBlockedValuesKey = (key) => key.endsWith(".blocked");
@@ -75,6 +76,12 @@ async function postStorageToDevServer() {
 
   if (!response.ok) {
     throw new Error(`Server responded with ${response.status}`);
+  }
+  // An outdated server (pre-10.0 keys) ignores these keys: keep the pending
+  // unblocks until a current server takes them.
+  const result = await response.json();
+  if (result.schema !== SERVER_SCHEMA) {
+    throw new Error("Sync server is outdated; run `npm run sync:install`");
   }
 
   await clearSentRemovals(removed);

@@ -16,6 +16,8 @@ const DATA_FILE =
   process.env.SYNC_DATA_FILE ??
   path.join(__dirname, "../extension/chrome/data/blocked-values.json");
 const PORT = Number(process.env.SYNC_PORT ?? 3847);
+// Bumped when the key format changes, so the extension can detect an outdated server
+const SCHEMA = 2;
 
 // Ensure data directory exists
 const dataDir = path.dirname(DATA_FILE);
@@ -131,7 +133,9 @@ function handleSync(req, res) {
       );
 
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ success: true, added, removed: dropped }));
+      res.end(
+        JSON.stringify({ success: true, schema: SCHEMA, added, removed: dropped })
+      );
     } catch (error) {
       console.error("Sync error:", error.message);
       res.writeHead(400, { "Content-Type": "application/json" });

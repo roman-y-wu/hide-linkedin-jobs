@@ -30,7 +30,11 @@ const initializeStorage = async (storage) => {
     {
       name: "blockButtonAttribute",
       getInitialValue() {
-        return "";
+        // Fork: data from before 10.0 keeps its one-click "block company" button
+        const isLegacyStorage = Object.keys(storage).some((key) =>
+          key.startsWith("JobAttributeManager."),
+        );
+        return isLegacyStorage ? "company" : "";
       },
     },
     // Fork-only settings (were JobDisplayManager.linkedIn.* before 10.0)
@@ -92,6 +96,12 @@ const initializeStorage = async (storage) => {
       ? storage[setting.name]
       : setting.getInitialValue();
   }
+  // Fork: only LinkedIn exists, so a stored Glassdoor/Indeed search board
+  // (e.g. from an upstream backup) would break the popup's job search
+  const isKnownJobBoardId = (id) =>
+    jobBoards.some((jobBoard) => jobBoard.id === id);
+  if (!isKnownJobBoardId(initializedStorage.recentSearchQueryJobBoardId))
+    initializedStorage.recentSearchQueryJobBoardId = jobBoards[0].id;
   await cleanStorage(settings.map((setting) => setting.name));
   await setSyncStorage(initializedStorage);
   await chrome.storage.local.set(initializedStorage);

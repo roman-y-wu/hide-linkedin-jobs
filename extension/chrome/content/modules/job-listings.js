@@ -69,8 +69,10 @@ const jobListings = async (jobBoard) => {
   const checkFrenchOnlyJob = async (jobListing, hns) => {
     if (!hideFrenchOnlyJobs) return;
     if (!jobBoard.locationSelector || !jobBoard.titleSelector) return;
-    const location = jobListing.querySelector(jobBoard.locationSelector);
-    if (!location || !quebecPattern.test(location.textContent)) return;
+    // Newer card layouts have no known location selector: use the card text
+    const location =
+      jobListing.querySelector(jobBoard.locationSelector) ?? jobListing;
+    if (!quebecPattern.test(location.textContent)) return;
     const title = jobListing
       .querySelector(jobBoard.titleSelector)
       ?.textContent.trim();
