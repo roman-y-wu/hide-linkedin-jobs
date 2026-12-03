@@ -13,6 +13,7 @@ const jobListings = async (jobBoard) => {
     for (const attributeBlocker of attributeBlockers)
       attributeBlocker.addToggles(hns);
     jobListing.append(hns.element);
+    anchorBlockButton(jobListing, hns.element);
 
     if (jobBoard.id === "linkedIn") {
       observeDismissedState(jobListing);
@@ -20,7 +21,65 @@ const jobListings = async (jobBoard) => {
     }
   };
 
+  // Fork: put the block button directly under LinkedIn's own dismiss "x".
+  // Its offsets differ per layout (4px from the edge in search results, 24px
+  // on the jobs home page), so measure it instead of hard-coding a position.
+  const anchorObservers = new Map();
+  const anchorBlockButton = (jobListing, hnsElement) => {
+    const updateAnchor = () => {
+      const listingRect = jobListing.getBoundingClientRect();
+      jobListing.toggleAttribute("data-hns-too-small", listingRect.height < 60);
+      const dismissButton = [...jobListing.querySelectorAll("button")].find(
+        (button) => !hnsElement.contains(button) && button.offsetWidth > 0,
+      );
+      if (!dismissButton) {
+        hnsElement.style.removeProperty("--hns-anchor-top");
+        hnsElement.style.removeProperty("--hns-anchor-right");
+        return;
+      }
+      const hnsRect = hnsElement.getBoundingClientRect();
+      const dismissRect = dismissButton.getBoundingClientRect();
+      const top = Math.round(dismissRect.bottom - hnsRect.top);
+      const right = Math.round(
+        hnsRect.right - dismissRect.right + (dismissRect.width - 32) / 2,
+      );
+      hnsElement.style.setProperty("--hns-anchor-top", `${top}px`);
+      hnsElement.style.setProperty("--hns-anchor-right", `${right}px`);
+    };
+    updateAnchor();
+    const observer = new ResizeObserver(updateAnchor);
+    observer.observe(jobListing);
+    anchorObservers.set(jobListing, observer);
+  };
+
+  // Fork: match the overlay to the page's real theme (LinkedIn's own dark
+  // mode can differ from the OS setting).
+  const updateTheme = () => {
+    const [r, g, b, alpha = 1] = getComputedStyle(document.body)
+      .backgroundColor.match(/[\d.]+/g)
+      .map(Number);
+    // A transparent body says nothing: fall back to the OS setting
+    const isDark =
+      alpha === 0
+        ? matchMedia("(prefers-color-scheme: dark)").matches
+        : 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+    document.documentElement.setAttribute(
+      "data-hns-theme",
+      isDark ? "dark" : "light",
+    );
+  };
+  updateTheme();
+  new MutationObserver(updateTheme).observe(document.documentElement, {
+    attributeFilter: ["class", "style"],
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener(
+    "change",
+    updateTheme,
+  );
+
   const removeHns = (jobListing) => {
+    anchorObservers.get(jobListing)?.disconnect();
+    anchorObservers.delete(jobListing);
     dismissedObservers.get(jobListing)?.disconnect();
     dismissedObservers.delete(jobListing);
     hnsMap.delete(jobListing);

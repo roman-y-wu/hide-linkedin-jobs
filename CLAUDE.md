@@ -32,7 +32,7 @@ The server merges instead of overwriting: every value blocked in the extension i
 git fetch upstream
 git merge upstream/main
 ```
-Fork-specific changes to keep when resolving conflicts: LinkedIn-only boards and manifest, "Hide LinkedIn Jobs" branding, no donation footer or upstream links, the popup/content restyle with dark mode, the "Block" text button, and the fork settings listed below. Upstream's `docs/README.md` is left as upstream's; the fork's README is the root `README.md`.
+Fork-specific changes to keep when resolving conflicts: LinkedIn-only boards and manifest, "Hide LinkedIn Jobs" branding, no donation footer or upstream links, the popup/content restyle with dark mode, the block icon button anchored under LinkedIn's dismiss "x", and the fork settings listed below. Upstream's `docs/README.md` is left as upstream's; the fork's README is the root `README.md`.
 
 ## Architecture
 

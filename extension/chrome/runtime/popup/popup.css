@@ -1,262 +1,257 @@
-/* Claude-inspired Design System */
-@font-face {
-  font-display: swap;
-  font-family: "Schoolbell";
-  font-style: normal;
-  font-weight: 400;
-  src: url(/assets/fonts/Schoolbell-Regular.ttf) format("TrueType");
-}
+/* Popup — quiet, native-feeling. Tokens: docs/plans/2026-12-03-ui-redesign.md */
 
-@font-face {
-  font-display: swap;
-  font-family: "Fredoka-Bold";
-  font-optical-sizing: auto;
-  font-style: normal;
-  font-variation-settings: "wdth" 100;
-  font-weight: 700;
-  src: url(/assets/fonts/Fredoka-Bold.ttf) format("TrueType");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Open Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-stretch: 100%;
-  src: url(/assets/fonts/open-sans-wght-400.woff2) format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Open Sans";
-  font-style: normal;
-  font-weight: 700;
-  font-stretch: 100%;
-  src: url(/assets/fonts/open-sans-wght-700.woff2) format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
-}
-
-/* Claude Design Tokens */
 :root {
-  --claude-orange: #da7756;
-  --claude-orange-hover: #c96a4a;
-  --claude-orange-active: #b85d3e;
-  --claude-orange-light: #fdf4f1;
-  --claude-orange-subtle: #f9ebe6;
+  color-scheme: light dark;
 
-  --claude-bg: #ffffff;
-  --claude-bg-secondary: #f9fafb;
-  --claude-bg-tertiary: #f3f4f6;
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --surface-hover: #efefed;
+  --ink: #37352f;
+  --ink-secondary: #787774;
+  --ink-tertiary: #a5a29a;
+  --hairline: rgba(55, 53, 47, 0.09);
+  --hairline-strong: rgba(55, 53, 47, 0.16);
+  --accent: #2383e2;
+  --danger: #e03e3e;
+  --danger-surface: rgba(224, 62, 62, 0.08);
 
-  --claude-text: #1f2937;
-  --claude-text-secondary: #6b7280;
-  --claude-text-muted: #9ca3af;
+  --primary-bg: #37352f;
+  --primary-ink: #ffffff;
 
-  --claude-border: #e5e7eb;
-  --claude-border-focus: #da7756;
+  --tag-company-ink: #37352f;
+  --tag-company-bg: rgba(55, 53, 47, 0.06);
+  --tag-keyword-ink: #448361;
+  --tag-keyword-bg: #edf3ec;
+  --tag-job-ink: #337ea9;
+  --tag-job-bg: #e7f3f8;
+  --tag-promoted-ink: #cb912f;
+  --tag-promoted-bg: #fbf3db;
+  --tag-french-ink: #9065b0;
+  --tag-french-bg: #f6f3f9;
 
-  --claude-success: #059669;
-  --claude-success-bg: #ecfdf5;
-  --claude-danger: #dc2626;
-  --claude-danger-bg: #fef2f2;
-  --claude-warning: #d97706;
-  --claude-warning-bg: #fffbeb;
-  --claude-info-bg: #eff6ff;
+  --switch-knob: #ffffff;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23787774' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-full: 9999px;
+  --radius-control: 6px;
+  --radius-group: 10px;
+  --gutter: 12px;
+  --ease: 140ms ease-out;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-
-  --transition-fast: 150ms ease;
-  --transition-normal: 200ms ease;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
 }
 
-/* Claude.ai Dark Mode */
 @media (prefers-color-scheme: dark) {
   :root {
-    --claude-bg: #1a1a1a;
-    --claude-bg-secondary: #2a2a2a;
-    --claude-bg-tertiary: #3a3a3a;
+    --bg: #191919;
+    --surface: #202020;
+    --surface-hover: #2c2c2c;
+    --ink: rgba(255, 255, 255, 0.81);
+    --ink-secondary: #9b9b9b;
+    --ink-tertiary: #6f6f6f;
+    --hairline: rgba(255, 255, 255, 0.094);
+    --hairline-strong: rgba(255, 255, 255, 0.13);
+    --danger: #ff7369;
+    --danger-surface: rgba(255, 115, 105, 0.12);
 
-    --claude-text: #f5f5f5;
-    --claude-text-secondary: #a0a0a0;
-    --claude-text-muted: #6b6b6b;
+    --primary-bg: rgba(255, 255, 255, 0.81);
+    --primary-ink: #191919;
 
-    --claude-border: #3a3a3a;
+    --tag-company-ink: rgba(255, 255, 255, 0.81);
+    --tag-company-bg: rgba(255, 255, 255, 0.07);
+    --tag-keyword-ink: #529e72;
+    --tag-keyword-bg: #243d30;
+    --tag-job-ink: #5e9fd0;
+    --tag-job-bg: #143a4e;
+    --tag-promoted-ink: #c19138;
+    --tag-promoted-bg: #564328;
+    --tag-french-ink: #9d68d3;
+    --tag-french-bg: #3c2d49;
 
-    --claude-orange-light: #2d2520;
-    --claude-orange-subtle: #352a24;
-
-    --claude-success-bg: #0d2818;
-    --claude-danger-bg: #2d1515;
-    --claude-warning-bg: #2d2510;
-    --claude-info-bg: #15202d;
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%239B9B9B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
   }
-
 }
+
+/* ---------- Base ---------- */
 
 * {
-  user-select: none;
   box-sizing: border-box;
+  user-select: none;
 }
 
+/* The root font size is 12px on purpose: hidden-jobs-list.js animates list rows
+   to a vertical padding of 0.5rem and leaves it applied (fill: forwards), so
+   0.5rem has to equal the 6px row padding used below. Everything else is in px. */
 html {
-  --document-width: 22rem;
-  --scrollbar-width: 8px;
+  --document-width: 352px;
+  background: var(--bg);
+  font-size: 12px;
+  height: 124px;
   width: var(--document-width);
 }
 
 html[data-job-board-id] {
-  height: 38rem;
+  height: 540px;
 }
 
-html:not([data-job-board-id]) {
-  height: 14rem;
+/* Settings opened from the search view; from the board view the height stays. */
+html:not([data-job-board-id]):has(.options-container-settings:not(.invisible)) {
+  height: 460px;
 }
 
-html:has(.options-container-settings:not(.invisible)) {
-  height: 38rem;
-}
-
-/* Permissions prompt height; settings.js adds .invisible to the container when
-   settings are open, so the settings height above applies instead. */
+/* Permissions prompt (settings.js adds .invisible to it while settings are open). */
 html:has(
     #permissions-request-container:not(.invisible)
       #request-permissions[data-permissions-needed]
   ) {
-  height: 13rem;
-}
-
-h2 {
-  font-size: 0.8rem;
-  margin: 0;
-  padding: 0;
+  height: 212px;
 }
 
 body {
-  background: var(--claude-bg);
-  color: var(--claude-text);
-  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
   font-synthesis: none;
   height: 100%;
-  line-height: 1.5;
+  line-height: 1.4;
   margin: 0;
-  padding: 0;
   width: var(--document-width);
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
-  background: var(--claude-bg);
   display: flex;
   flex-direction: column;
-  gap: 0;
   height: 100%;
-  padding: 0;
 }
 
-/* Header */
+h2 {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+
 header {
   align-items: center;
-  background: var(--claude-bg);
-  border-bottom: 1px solid var(--claude-border);
+  border-bottom: 1px solid var(--hairline);
   display: flex;
-  justify-content: flex-end;
-  padding: 12px 16px;
+  flex: none;
+  height: 44px;
+  justify-content: space-between;
+  padding: 0 8px 0 var(--gutter);
+}
+
+.app-title {
+  display: grid;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-title > span {
+  grid-area: 1 / 1;
+  transition: opacity var(--ease);
+}
+
+.app-title-settings,
+main:has(.options-container-settings:not(.invisible)) .app-title-main {
+  opacity: 0;
+  visibility: hidden;
+}
+
+main:has(.options-container-settings:not(.invisible)) .app-title-settings {
+  opacity: 1;
+  visibility: visible;
 }
 
 #settings-toggle {
-  align-items: center;
-  aspect-ratio: 1;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: flex;
-  fill: var(--claude-text-secondary);
-  height: 32px;
-  justify-content: center;
+  color: var(--ink-secondary);
+  display: grid;
+  height: 28px;
   padding: 0;
+  place-items: center;
   position: relative;
-  transition: all var(--transition-fast);
+  width: 28px;
 }
 
 #settings-toggle:hover {
-  background: var(--claude-bg-tertiary);
-  fill: var(--claude-text);
-}
-
-#settings-toggle:active {
-  background: var(--claude-border);
+  background: var(--surface-hover);
+  color: var(--ink);
 }
 
 #settings-toggle svg {
-  height: 18px;
-  transition: transform 300ms ease;
-  width: 18px;
+  grid-area: 1 / 1;
+  height: 16px;
+  transition: opacity var(--ease);
+  width: 16px;
 }
 
-#settings-toggle:hover svg {
-  transform: rotate(30deg);
+#settings-toggle .icon-gear {
+  fill: currentColor;
+  height: 15px;
+  width: 15px;
+}
+
+/* Settings open: the gear becomes a close affordance on a pressed surface. */
+#settings-toggle .icon-close,
+main:has(.options-container-settings:not(.invisible))
+  #settings-toggle
+  .icon-gear {
+  opacity: 0;
 }
 
 main:has(.options-container-settings:not(.invisible)) #settings-toggle {
-  background: var(--claude-orange-light);
-  fill: var(--claude-orange);
-}
-
-main:has(.options-container-settings:not(.invisible)) #settings-toggle svg {
-  transform: rotate(180deg);
+  background: var(--surface-hover);
+  color: var(--ink);
 }
 
 main:has(.options-container-settings:not(.invisible))
-  #settings-toggle:hover
-  svg {
-  transform: rotate(150deg);
+  #settings-toggle
+  .icon-close {
+  opacity: 1;
 }
 
+/* Sync quota warning (sync-status.js inserts .info-box.warning into settings). */
 main:has(.warning) #settings-toggle::after {
-  --size: 8px;
-  background: var(--claude-warning);
+  background: var(--tag-promoted-ink);
+  border: 1.5px solid var(--bg);
   border-radius: 50%;
   content: "";
-  height: var(--size);
+  height: 9px;
   position: absolute;
-  right: 6px;
-  top: 6px;
-  width: var(--size);
+  right: 0;
+  top: 0;
+  width: 9px;
 }
 
-/* Main Content */
+/* ---------- View stack ---------- */
+
 .main-content {
   flex: 1;
+  min-height: 0;
   overflow: hidden;
   position: relative;
 }
 
 .main-content > * {
-  display: flex;
-  height: 100%;
   inset: 0;
   position: absolute;
-  transition: var(--transition-normal);
-  transition-property: opacity, visibility;
+  transition:
+    opacity var(--ease),
+    visibility var(--ease);
 }
 
 .invisible {
@@ -265,16 +260,10 @@ main:has(.warning) #settings-toggle::after {
   visibility: hidden;
 }
 
-/* Options Containers */
 .options-container {
-  align-items: stretch;
-  background: var(--claude-bg);
+  background: var(--bg);
   display: none;
-  flex: 1 0 auto;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  width: 100%;
 }
 
 html[data-job-board-id] .options-container-job-board,
@@ -282,43 +271,244 @@ html:not([data-job-board-id]) .options-container-job-search {
   display: flex;
 }
 
-/* Permissions Request Container */
+/* ---------- Buttons ---------- */
+
+button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 500;
+  justify-content: center;
+  transition:
+    background-color var(--ease),
+    border-color var(--ease),
+    color var(--ease),
+    opacity var(--ease);
+}
+
+:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+.text-button {
+  height: 30px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+/* Primary: solid ink (class name is historical; nothing here is green). */
+.green-button {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.green-button:hover {
+  opacity: 0.88;
+}
+
+.green-button:active {
+  opacity: 0.76;
+}
+
+/* Secondary: hairline outline. */
+.gray-button,
+.black-button {
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+}
+
+.gray-button:hover,
+.black-button:hover {
+  background: var(--surface-hover);
+}
+
+/* Destructive: danger text, tinted only on hover. */
+.red-button {
+  color: var(--danger);
+}
+
+.red-button:hover {
+  background: var(--danger-surface);
+}
+
+/* ---------- Text inputs ---------- */
+
+input[type="text"] {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  height: 100%;
+  min-width: 0;
+  outline: none;
+  padding: 0;
+  user-select: text;
+  width: 100%;
+}
+
+input[type="text"]::placeholder {
+  color: var(--ink-tertiary);
+  opacity: 1;
+}
+
+input[type="text"]:disabled {
+  color: var(--ink-tertiary);
+}
+
+.add-keyword-container,
+.job-name-search-container {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex: none;
+  gap: 6px;
+  height: 32px;
+  overflow: hidden;
+  padding: 0 8px;
+  transition:
+    border-color var(--ease),
+    box-shadow var(--ease);
+}
+
+.add-keyword-container:focus-within,
+.job-name-search-container:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.add-keyword-icon,
+.search-icon {
+  color: var(--ink-tertiary);
+  flex: none;
+  height: 16px;
+  width: 16px;
+}
+
+/* ---------- Search view ---------- */
+
+.options-container-job-search {
+  gap: 8px;
+  padding: var(--gutter);
+}
+
+/* Only LinkedIn is supported, so the board picker stays hidden (JS still reads it). */
+.job-board-search-options-container {
+  display: none;
+}
+
+/* job-search.js flashes this input's background on errors; let it bleed to the
+   container edges so the flash reads as the whole field. */
+.job-name-search-container > input {
+  margin: 0 -8px 0 -30px;
+  padding: 0 34px 0 30px;
+  width: auto;
+  flex: 1;
+}
+
+.job-name-search-container > .search-icon {
+  position: relative;
+  z-index: 1;
+}
+
+.job-name-search-container > button {
+  color: var(--ink-secondary);
+  flex: none;
+  height: 22px;
+  margin-left: -26px;
+  margin-right: -3px;
+  padding: 0;
+  position: relative;
+  width: 22px;
+  z-index: 1;
+}
+
+.job-name-search-container > button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.job-name-search-container > button:disabled {
+  opacity: 0;
+}
+
+.job-name-search-container > button svg {
+  height: 14px;
+  width: 14px;
+}
+
+.search-hint {
+  color: var(--ink-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+#request-permissions-search,
+.options-container-job-search[data-permissions-needed]
+  .job-name-search-container,
+.options-container-job-search[data-permissions-needed] .search-hint {
+  display: none;
+}
+
+.options-container-job-search[data-permissions-needed]
+  #request-permissions-search {
+  display: inline-flex;
+  width: 100%;
+}
+
+/* ---------- Permissions prompt ---------- */
+
 #permissions-request-container {
   align-items: center;
   display: none;
   flex-direction: column;
-  gap: 16px;
   justify-content: center;
-  padding: 24px 20px;
+  padding: 16px 24px;
   text-align: center;
 }
 
-html:has(#request-permissions[data-permissions-needed]) #permissions-request-container {
+html:has(#request-permissions[data-permissions-needed])
+  #permissions-request-container {
   display: flex;
+}
+
+html:has(#request-permissions[data-permissions-needed])
+  .options-container-job-search {
+  display: none;
 }
 
 .permissions-icon {
-  align-items: center;
-  background: var(--claude-orange-light);
-  border-radius: 50%;
-  color: var(--claude-orange);
+  color: var(--ink-tertiary);
   display: flex;
-  height: 56px;
-  justify-content: center;
-  width: 56px;
+  margin-bottom: 8px;
 }
 
 .permissions-icon svg {
-  height: 28px;
-  width: 28px;
+  height: 20px;
+  width: 20px;
+}
+
+.permissions-title {
+  font-weight: 600;
 }
 
 .permissions-description {
-  color: var(--claude-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 200px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  line-height: 17px;
+  margin: 2px 0 14px;
+  max-width: 250px;
 }
 
 #request-permissions {
@@ -327,541 +517,217 @@ html:has(#request-permissions[data-permissions-needed]) #permissions-request-con
 }
 
 #request-permissions[data-permissions-needed] {
-  display: block;
+  display: inline-flex;
 }
 
-html:has(#request-permissions[data-permissions-needed])
-  .options-container-job-search {
-  display: none;
-}
+/* ---------- Job-board view ---------- */
 
-/* Job Board Selection - hidden since only LinkedIn is supported */
-.job-board-search-options-container {
-  display: none;
-}
-
-.job-board-search-option-container {
-  align-items: center;
-  border: 2px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: flex;
-  height: 40px;
-  justify-content: center;
-  padding: 8px;
-  transition: all var(--transition-fast);
-}
-
-.job-board-search-option-container[data-checked="false"]:hover {
-  border-color: var(--claude-text-muted);
-  background: var(--claude-bg-secondary);
-}
-
-.job-board-search-option-container[data-checked="true"] {
-  background: var(--claude-orange);
-  border-color: var(--claude-orange);
-}
-
-.job-board-search-option-container[data-checked="true"] * {
-  fill: white !important;
-}
-
-.job-board-search-option-container[data-checked="false"] * {
-  fill: var(--claude-text-secondary);
-  transition: fill var(--transition-fast);
-}
-
-.job-board-search-option-container:has(:disabled) {
-  pointer-events: none;
-}
-
-.job-board-search-option-container > input {
-  position: absolute;
-  opacity: 0;
-}
-
-.options-container-job-search .job-board-name {
-  height: 14px;
-  width: auto;
-}
-
-/* Job Board Logo in Options */
 .options-container-job-board .job-board-name {
   display: none;
 }
 
-/* Search Input */
-.job-name-search-container {
-  background: var(--claude-bg);
-  border: 2px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  display: grid;
-  grid-template-columns: 1fr 36px;
-  overflow: hidden;
-  transition: border-color var(--transition-fast);
-}
-
-.job-name-search-container:focus-within {
-  border-color: var(--claude-orange);
-}
-
-.job-name-search-container > input {
-  background: transparent;
-  border: none;
-  font-family: inherit;
-  font-size: 14px;
-  grid-column: 1 / 3;
-  grid-row: 1;
-  height: 40px;
-  outline: none;
-  padding: 0 40px 0 12px;
-  width: 100%;
-}
-
-.job-name-search-container > button {
-  align-items: center;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  grid-column: 2;
-  grid-row: 1;
-  height: 40px;
-  justify-content: center;
-  padding: 0;
-  width: 36px;
-}
-
-.job-name-search-container > button > img {
-  opacity: 0.5;
-  width: 16px;
-}
-
-.job-name-search-container > button > .glass {
-  display: none;
-}
-
-#request-permissions-search {
-  width: 100%;
-}
-
-.options-container-job-search #request-permissions-search,
-.options-container-job-search[data-permissions-needed]
-  .job-name-search-container {
-  display: none;
-}
-
-.options-container-job-search[data-permissions-needed]
-  #request-permissions-search {
-  display: block;
-}
-
-/* Hidden Jobs Container */
 .hidden-jobs-container {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  flex-grow: 1;
-  gap: 12px;
-  width: 100%;
+  min-height: 0;
 }
 
 .hidden-jobs-list-container {
-  background: var(--claude-bg-secondary);
-  border: 1px solid var(--claude-border);
-  border-radius: var(--radius-lg);
-  display: grid;
-  flex: 1 0 120px;
-  grid-template-rows: auto 1fr;
-  overflow: hidden;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.add-keyword-container {
+  margin: var(--gutter) var(--gutter) 0;
+}
+
+.list-title {
+  flex: none;
+  padding: 14px var(--gutter) 4px;
+}
+
+.hidden-jobs-list-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
   position: relative;
 }
 
 .nothing-hidden-message {
   align-items: center;
-  color: var(--claude-text-muted);
+  color: var(--ink-tertiary);
   display: flex;
-  font-size: 13px;
-  height: 100%;
+  inset: 0;
   justify-content: center;
-  left: 0;
   opacity: 0;
+  padding-bottom: 24px;
   pointer-events: none;
   position: absolute;
-  top: 0;
-  width: 100%;
 }
 
 .nothing-hidden-message[data-list-is-empty] {
   opacity: 1;
-  transition: opacity var(--transition-normal);
+  transition: opacity var(--ease);
 }
 
-/* Hidden Jobs List */
 .hidden-jobs-list {
-  align-content: start;
-  display: grid;
-  gap: 6px;
-  grid-auto-flow: row;
+  flex: 1;
+  min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 8px;
-  scrollbar-color: var(--claude-text-muted) transparent;
+  padding: 0 4px 8px;
+  scrollbar-color: var(--hairline-strong) transparent;
   scrollbar-width: thin;
 }
 
+/* A row is one button: click (or Enter) unblocks the value. */
 .hidden-job-button {
-  align-items: center;
-  background: var(--claude-bg);
-  border: 1px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
+  align-items: flex-start;
+  border-radius: var(--radius-control);
+  color: var(--ink);
   display: flex;
+  font-weight: 400;
   gap: 8px;
-  height: 36px;
-  justify-content: space-between;
+  justify-content: flex-start;
   min-width: 0;
-  padding: 0 10px;
-  transition: all var(--transition-fast);
+  overflow: hidden;
+  padding: 6px 6px 6px 8px;
+  text-align: left;
   width: 100%;
 }
 
-.hidden-job-button:hover {
-  background: var(--claude-danger-bg);
-  border-color: var(--claude-danger);
+.hidden-job-button:hover,
+.hidden-job-button:focus-visible {
+  background: var(--surface-hover);
 }
 
-.hidden-job-button:hover svg {
-  fill: var(--claude-danger);
+.hidden-job-button:focus-visible {
+  outline-offset: -2px;
 }
 
-.hidden-job-button[data-job-attribute="promoted"] {
-  background: var(--claude-warning-bg);
-  border-color: #fcd34d;
+.hidden-job-button.removing {
+  pointer-events: none;
 }
 
-.hidden-job-button[data-job-attribute="keyword"] {
-  background: var(--claude-success-bg);
-  border-color: #6ee7b7;
+.hidden-job-name {
+  flex: 1;
+  line-height: 18px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Individually blocked jobs: full title, wrapping, as tall as needed */
-.hidden-job-button[data-job-attribute="job"] {
-  background: var(--claude-info-bg);
-  border-color: #93c5fd;
-  height: auto;
-  min-height: 36px;
-  padding: 6px 10px;
-}
-
+/* Individually blocked jobs ("Company: Title") show in full and wrap. */
 .hidden-job-button[data-job-attribute="job"] .hidden-job-name {
   overflow-wrap: anywhere;
   white-space: normal;
 }
 
-.hidden-job-button.remove {
-  height: 0;
-  margin: 0;
-  opacity: 0;
-  overflow: hidden;
-  padding: 0;
+/* Attribute type as a small tinted tag (label comes from the data attribute). */
+.hidden-job-button::before {
+  background: var(--tag-company-bg);
+  border-radius: 4px;
+  color: var(--tag-company-ink);
+  content: "Company";
+  flex: none;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  order: 1;
+  padding: 0 6px;
 }
 
-.hidden-job-name {
-  color: var(--claude-text);
-  flex: 1;
-  font-size: 13px;
-  overflow: hidden;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.hidden-job-button[data-job-attribute="company"]::before {
+  color: var(--ink-secondary);
+}
+
+.hidden-job-button[data-job-attribute="keyword"]::before {
+  background: var(--tag-keyword-bg);
+  color: var(--tag-keyword-ink);
+  content: "Keyword";
+}
+
+.hidden-job-button[data-job-attribute="job"]::before {
+  background: var(--tag-job-bg);
+  color: var(--tag-job-ink);
+  content: "Job";
+}
+
+.hidden-job-button[data-job-attribute="promoted"]::before {
+  background: var(--tag-promoted-bg);
+  color: var(--tag-promoted-ink);
+  content: "Status";
+}
+
+.hidden-job-button[data-job-attribute="frenchOnly"]::before {
+  background: var(--tag-french-bg);
+  color: var(--tag-french-ink);
+  content: "Language";
 }
 
 .hidden-job-button svg {
-  fill: var(--claude-text-muted);
-  flex-shrink: 0;
-  height: 20px;
-  opacity: 0.6;
-  transition: all var(--transition-fast);
-  width: 20px;
+  fill: var(--ink-tertiary);
+  flex: none;
+  height: 14px;
+  margin: 2px 0;
+  opacity: 0.7;
+  order: 2;
+  transition:
+    fill var(--ease),
+    opacity var(--ease);
+  width: 14px;
 }
 
-.hidden-job-button:hover svg {
-  fill: var(--claude-danger);
+/* The JS-created <svg> has no viewBox, so scale the 24-unit icon path instead. */
+.hidden-job-button svg use {
+  transform: scale(0.5833);
+}
+
+.hidden-job-button:hover svg,
+.hidden-job-button:focus-visible svg {
+  fill: var(--ink);
   opacity: 1;
 }
 
-/* Add Keyword Input */
-.add-keyword-container {
-  background: var(--claude-bg);
-  border-bottom: 1px solid var(--claude-border);
+.unhide-all-and-undo-buttons {
+  align-items: center;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex: none;
+  gap: 8px;
+  justify-content: space-between;
   padding: 8px;
 }
 
-input[name="add-keyword"] {
-  background: var(--claude-bg);
-  border: 2px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 13px;
-  height: 36px;
-  outline: none;
+.unhide-all-and-undo-buttons .text-button {
+  height: 28px;
+  padding: 0 8px;
+}
+
+/* Undo only exists right after "Unhide all jobs"; until then it stays out of the way. */
+#undo-unhide-all-jobs:disabled {
+  display: none;
+}
+
+#undo-unhide-all-jobs {
   padding: 0 12px;
-  text-align: left;
-  transition: border-color var(--transition-fast);
-  width: 100%;
 }
 
-input[name="add-keyword"]:focus {
-  border-color: var(--claude-orange);
-}
+/* ---------- Settings view ---------- */
 
-input[name="add-keyword"]::placeholder {
-  color: var(--claude-text-muted);
-}
-
-/* Action Buttons Row */
-.unhide-all-and-undo-buttons {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 2fr 1fr;
-}
-
-/* Buttons */
-button {
-  align-items: center;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: flex;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  justify-content: center;
-  transition: all var(--transition-fast);
-}
-
-:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-.text-button {
-  border: none;
-  color: white;
-  height: 38px;
-  padding: 0 16px;
-}
-
-.red-button {
-  background: var(--claude-danger);
-}
-
-.red-button:hover {
-  background: #b91c1c;
-}
-
-.red-button:active {
-  background: #991b1b;
-}
-
-.green-button {
-  background: var(--claude-orange);
-}
-
-.green-button:hover {
-  background: var(--claude-orange-hover);
-}
-
-.green-button:active {
-  background: var(--claude-orange-active);
-}
-
-.gray-button {
-  background: var(--claude-text-secondary);
-}
-
-.gray-button:hover {
-  background: var(--claude-text);
-}
-
-.gray-button:active {
-  background: #111827;
-}
-
-.black-button {
-  background: var(--claude-text);
-}
-
-.black-button:hover {
-  background: #374151;
-}
-
-.black-button:active {
-  background: var(--claude-text-secondary);
-}
-
-/* Toggle Container (Checkboxes) */
-.toggle-container {
-  align-items: center;
-  background: var(--claude-bg);
-  border: 2px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: flex;
-  font-size: 13px;
-  gap: 10px;
-  height: 42px;
-  justify-content: center;
-  padding: 0 14px;
-  transition: all var(--transition-fast);
-}
-
-.toggle-container[data-checked="false"] {
-  color: var(--claude-text);
-}
-
-.toggle-container[data-checked="false"]:hover {
-  background: var(--claude-bg-secondary);
-  border-color: var(--claude-text-muted);
-}
-
-.toggle-container[data-checked="true"] {
-  background: var(--claude-orange);
-  border-color: var(--claude-orange);
-  color: white;
-}
-
-.toggle-container[data-checked="true"]:hover {
-  background: var(--claude-orange-hover);
-  border-color: var(--claude-orange-hover);
-}
-
-/* Select Container (e.g. "Block button action") */
-.select-container {
-  align-items: center;
-  background: var(--claude-bg);
-  border: 2px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  color: var(--claude-text);
-  display: flex;
-  font-size: 13px;
-  gap: 10px;
-  justify-content: center;
-  min-height: 42px;
-  padding: 4px 14px;
-  transition: all var(--transition-fast);
-}
-
-.select-container:hover {
-  background: var(--claude-bg-secondary);
-  border-color: var(--claude-text-muted);
-}
-
-select {
-  background: var(--claude-bg-secondary);
-  border: 1px solid var(--claude-border);
-  border-radius: var(--radius-sm);
-  color: var(--claude-text);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 4px 8px;
-}
-
-select option {
-  background: var(--claude-bg);
-  color: var(--claude-text);
-}
-
-/* Focus States */
-:focus-visible,
-.focus-visible-within:has(:focus-visible) {
-  outline: 2px solid var(--claude-orange);
-  outline-offset: 2px;
-}
-
-.focus-visible-within * {
-  outline: none;
-}
-
-/* Checkbox Styling */
-input[type="checkbox"] {
-  accent-color: var(--claude-orange);
-  cursor: pointer;
-  height: 16px;
-  margin: 0;
-  width: 16px;
-}
-
-input[type="radio"] {
-  appearance: none;
-  margin: 0;
-}
-
-/* Text Input */
-input[type="text"] {
-  background: var(--claude-bg);
-  border: 2px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  color: var(--claude-text);
-  font-family: inherit;
-  font-size: 14px;
-  height: 40px;
-  outline: none;
-  padding: 0 12px;
-  transition: border-color var(--transition-fast);
-}
-
-input[type="text"]:focus {
-  border-color: var(--claude-orange);
-}
-
-input[type="text"]:disabled {
-  background: var(--claude-bg-tertiary);
-  color: var(--claude-text-muted);
-  opacity: 1;
-}
-
-/* Scrollbar */
-/* Hide scrollbars on main container elements */
-body::-webkit-scrollbar,
-main::-webkit-scrollbar,
-.main-content::-webkit-scrollbar,
-.options-container::-webkit-scrollbar,
-.hidden-jobs-list-container::-webkit-scrollbar {
-  width: 0;
-}
-
-/* Show scrollbar only for hidden jobs list */
-.hidden-jobs-list::-webkit-scrollbar {
-  width: var(--scrollbar-width);
-}
-
-.hidden-jobs-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.hidden-jobs-list::-webkit-scrollbar-thumb {
-  background: var(--claude-text-muted);
-  border-radius: var(--radius-full);
-}
-
-.hidden-jobs-list::-webkit-scrollbar-thumb:hover {
-  background: var(--claude-text-secondary);
-}
-
-/* Settings Container (declared after .options-container so it is displayed;
-   visibility is toggled via .invisible by settings.js) */
+/* Declared after .options-container so it is always laid out; settings.js
+   toggles .invisible on every view at once. */
 .options-container-settings {
-  background: var(--claude-bg);
-  border-left: 1px solid var(--claude-border);
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow: auto;
-  padding: 16px;
+  gap: 18px;
+  overflow-y: auto;
+  padding: 14px var(--gutter) 16px;
+  scrollbar-color: var(--hairline-strong) transparent;
+  scrollbar-width: thin;
   z-index: 2;
 }
 
@@ -870,67 +736,186 @@ main::-webkit-scrollbar,
 }
 
 .setting-group {
-  background: var(--claude-bg-secondary);
-  border: 1px solid var(--claude-border);
-  border-radius: var(--radius-lg);
   display: flex;
+  flex: none;
   flex-direction: column;
+  gap: 6px;
+}
+
+.setting-rows {
+  background: var(--surface);
+  border-radius: var(--radius-group);
+  overflow: hidden;
+}
+
+.setting-rows > * {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 0 12px;
+  position: relative;
+}
+
+/* Hairline dividers, inset to the text edge. Drawn under each row rather than
+   above so a row hidden by JS (Firefox-only link) leaves no stray line. */
+.setting-rows > :not(:last-child)::after {
+  background: var(--hairline);
+  bottom: 0;
+  content: "";
+  height: 1px;
+  left: 12px;
+  position: absolute;
+  right: 0;
+}
+
+.toggle-container {
+  cursor: pointer;
+}
+
+/* Switch: the real checkbox, restyled (30x18 track). */
+input[type="checkbox"] {
+  appearance: none;
+  background: var(--hairline-strong);
+  border-radius: 9px;
+  cursor: pointer;
+  flex: none;
+  height: 18px;
+  margin: 0;
+  position: relative;
+  transition: background-color var(--ease);
+  width: 30px;
+}
+
+input[type="checkbox"]::before {
+  background: var(--switch-knob);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.5px var(--hairline-strong);
+  content: "";
+  height: 14px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition: transform var(--ease);
+  width: 14px;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+input[type="checkbox"]:checked::before {
+  box-shadow: none;
+  transform: translateX(12px);
+}
+
+input[type="radio"] {
+  appearance: none;
+  margin: 0;
+}
+
+select {
+  appearance: none;
+  background: var(--bg) var(--chevron) no-repeat right 8px center / 9px 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  height: 26px;
+  margin-right: -4px;
+  padding: 0 26px 0 8px;
+}
+
+select:hover {
+  background-color: var(--surface-hover);
+}
+
+.setting-buttons {
+  display: grid;
   gap: 8px;
-  padding: 12px;
+  grid-template-columns: 1fr 1fr;
 }
 
-.setting-group h2 {
-  color: var(--claude-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+/* animateButton() (modules/animation.js) flashes the restore button's background
+   from black to green/red while it is disabled with an inline opacity; keep the
+   label readable on that flash. */
+#restore-button:disabled[style*="opacity"] {
+  border-color: transparent;
+  color: #ffffff;
 }
 
-.setting-group button {
-  width: 100%;
-}
-
-/* Info Box */
+/* Sync quota warning */
 .info-box {
   align-items: flex-start;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-group);
   display: grid;
-  gap: 12px;
-  grid-template-columns: 20px 1fr;
-  padding: 12px;
+  font-size: 12px;
+  gap: 8px;
+  grid-template-columns: 16px 1fr;
+  line-height: 17px;
+  padding: 10px 12px;
 }
 
 .info-box.warning {
-  background: var(--claude-warning-bg);
-  border: 1px solid #fcd34d;
+  background: var(--tag-promoted-bg);
 }
 
 .info-box.warning .info-box-icon {
   align-items: center;
-  background: var(--claude-warning);
+  background: var(--tag-promoted-ink);
   border-radius: 50%;
-  color: white;
+  color: var(--bg);
   display: flex;
-  font-size: 12px;
-  font-weight: bold;
-  height: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  height: 16px;
   justify-content: center;
-  width: 20px;
+  line-height: 1;
+  width: 16px;
 }
 
 /* Links */
 a,
 a:link,
 a:visited {
-  color: var(--claude-orange);
+  color: var(--accent);
   text-decoration: none;
-  transition: color var(--transition-fast);
 }
 
-a:hover {
-  color: var(--claude-orange-hover);
-  text-decoration: underline;
+#help-settings .setting-rows > div {
+  padding: 0;
+}
+
+#help-settings a {
+  align-items: center;
+  align-self: stretch;
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  padding: 0 12px;
+  transition: background-color var(--ease);
+}
+
+#help-settings a::after {
+  border-right: 1.5px solid var(--ink-tertiary);
+  border-top: 1.5px solid var(--ink-tertiary);
+  content: "";
+  height: 6px;
+  margin-right: 3px;
+  transform: rotate(45deg);
+  width: 6px;
+}
+
+#help-settings a:hover {
+  background: var(--surface-hover);
+}
+
+#help-settings a:focus-visible {
+  border-radius: var(--radius-control);
+  outline-offset: -2px;
 }
 
 /* Hide sponsor button/link if present */
@@ -938,38 +923,12 @@ a:hover {
   display: none !important;
 }
 
-/* Help Settings Links */
-#help-settings {
-  font-size: 13px;
-}
+/* ---------- Motion ---------- */
 
-#help-settings > div {
-  padding: 4px 0;
-}
-
-#help-settings a {
-  display: block;
-}
-
-/* Dark mode button overrides - must come after button definitions */
-@media (prefers-color-scheme: dark) {
-  .black-button {
-    background: #1f2937;
-  }
-
-  .black-button:hover {
-    background: #374151;
-  }
-
-  .black-button:active {
-    background: #4b5563;
-  }
-
-  .gray-button {
-    background: #4b5563;
-  }
-
-  .gray-button:hover {
-    background: #6b7280;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }

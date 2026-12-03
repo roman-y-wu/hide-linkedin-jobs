@@ -1,256 +1,342 @@
-body {
-  background-color: hsl(160, 16%, 96%);
-  color: hsl(0, 0%, 20%);
-  display: grid;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  font-size: 100%;
-  gap: 1rem;
-  grid-template-columns: auto;
-  grid-template-rows: auto 1fr;
-  justify-content: center;
-  justify-items: center;
-  line-height: 1.6;
-  margin: 0;
-  padding: 1rem;
-}
+/* Status / release-notes page: a calm single-column document.
+   Tokens come from docs/plans/2026-12-03-ui-redesign.md. */
 
-.status-container {
-  background-color: hsl(0, 0%, 100%);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px hsl(0, 0%, 0%, 0.08);
-  box-sizing: border-box;
-  max-width: 800px;
-  padding: 2rem;
-  width: 100%;
-}
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --surface-hover: #efefed;
+  --ink: #37352f;
+  --ink-secondary: #787774;
+  --ink-tertiary: #a5a29a;
+  --hairline: rgba(55, 53, 47, 0.09);
+  --hairline-strong: rgba(55, 53, 47, 0.16);
+  --accent: #2383e2;
+  --positive: #448361;
+  --on-ink: #ffffff;
+  --knob: #ffffff;
 
-header {
-  align-items: baseline;
-  border-bottom: 2px solid hsl(0, 0%, 88%);
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: 2.5rem 1fr;
-  margin-bottom: 1rem;
-  margin-top: 0;
-}
-
-h1 {
-  color: hsl(0, 0%, 0%);
-  font-size: 1.8rem;
-  margin: 0 0 1rem 0;
-}
-
-h2 {
-  font-size: 1.4rem;
-  margin-bottom: 0;
-}
-
-h3 {
-  color: hsl(0, 0%, 33%);
-  font-size: 1.2rem;
-  margin-top: 1rem;
-}
-
-.release-date {
-  color: hsl(0, 0%, 47%);
-  font-style: italic;
-  margin-bottom: 1rem;
-  margin-top: 0;
-}
-
-.changelog ul {
-  list-style-type: disc;
-  padding-left: 1rem;
-}
-
-.changelog li {
-  margin-bottom: 0.5rem;
-}
-
-.buttons-container {
-  display: grid;
-  gap: 1rem;
-  grid-auto-rows: 1fr;
-}
-
-button {
-  background: hsl(0, 0%, 90%);
-  border: none;
-  border-radius: 0.5rem;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  grid-auto-flow: column;
-  padding: 0.75rem;
-  place-items: center;
-  transition: 200ms ease-out;
-  transition-property: background-color, opacity;
-}
-
-button.enabled::before {
-  border-bottom: 2px solid hsl(0, 0%, 20%);
-  border-left: 2px solid hsl(0, 0%, 20%);
-  box-sizing: border-box;
-  content: "";
-  display: inline-block;
-  height: 0.3rem;
-  margin-bottom: 0.25rem;
-  margin-right: 0.5rem;
-  transform: rotate(-45deg);
-  width: 0.6rem;
-}
-
-.text-button {
-  border: none;
-  color: hsl(0, 0%, 0%);
-  transition: 200ms ease-out;
-  transition-property: background-color, opacity;
-}
-
-.green-button {
-  background: hsl(120, 100%, 25%);
-  color: hsl(0, 0%, 100%);
-  cursor: pointer;
-}
-
-.black-button {
-  background: hsl(0, 0%, 0%);
-  color: hsl(0, 0%, 100%);
-  cursor: pointer;
-}
-
-:disabled {
-  opacity: 0.7;
-  pointer-events: none;
-  transition: 200ms ease-out;
-  transition-property: background-color, opacity;
-}
-
-label:has(input[type="checkbox"]) {
-  align-items: center;
-  background: hsl(200, 0%, 90%);
-  border-radius: 0.25rem;
-  cursor: pointer;
-  display: inline-grid;
-  gap: 0.5rem;
-  grid-auto-flow: column;
-  padding: 0.25rem 0.5rem;
-  transition: 200ms ease-out;
-}
-
-label:has(input[type="checkbox"]:checked) {
-  background: hsl(200, 100%, 25%);
-  color: hsl(0, 0%, 100%);
-}
-
-input[type="checkbox"] {
-  align-content: center;
-  appearance: none;
-  background: hsl(0, 0%, 100%);
-  cursor: pointer;
-  border-radius: 0.25rem;
-  display: inline-grid;
-  height: 1rem;
-  justify-items: center;
-  margin: 0;
-  padding: 0;
-  width: 1rem;
-}
-
-input[type="checkbox"]:checked {
-  background: hsl(200, 100%, 90%);
-}
-
-input[type="checkbox"]::after {
-  border-bottom: 2px solid hsl(200, 100%, 10%);
-  border-left: 2px solid hsl(200, 100%, 10%);
-  box-sizing: border-box;
-  content: "";
-  display: block;
-  height: 0.3rem;
-  margin-bottom: 0.125rem;
-  opacity: 0;
-  transform: translateX(-0.25rem) rotate(-45deg);
-  transition: 200ms ease-out;
-  width: 0.6rem;
-}
-
-input[type="checkbox"]:checked::after {
-  content: "";
-  opacity: 1;
-  transform: translateX(0) rotate(-45deg);
+  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191919;
+    --surface: #202020;
+    --surface-hover: #2c2c2c;
+    --ink: rgba(255, 255, 255, 0.81);
+    --ink-secondary: #9b9b9b;
+    --ink-tertiary: #6f6f6f;
+    --hairline: rgba(255, 255, 255, 0.094);
+    --hairline-strong: rgba(255, 255, 255, 0.13);
+    --positive: #529e72;
+    --on-ink: #191919;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  margin: 0;
+  padding: 72px 24px 96px;
+}
+
+.status-container {
+  margin: 0 auto;
+  max-width: 640px;
+}
+
+/* Type */
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.meta {
+  color: var(--ink-secondary);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.meta-separator {
+  color: var(--ink-tertiary);
+  margin: 0 0.5em;
+}
+
+section {
+  margin-top: 48px;
+}
+
+h2 {
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.section-note {
+  margin-bottom: 14px;
+}
+
+/* What's new */
+
+.changelog ul {
+  display: grid;
+  gap: 22px;
+  list-style: none;
+  padding: 0;
+}
+
+.changelog h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.changelog p {
+  margin-top: 4px;
+  max-width: 30.5rem;
+  text-wrap: pretty;
+}
+
+.changelog p + p {
+  margin-top: 8px;
+}
+
+/* Buttons */
+
+.buttons-container {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 6px;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-block;
+  flex: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 12px;
+  text-align: left;
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    opacity 140ms ease-out;
+}
+
+button:hover {
+  background: var(--surface-hover);
+}
+
+button:active {
+  background: var(--hairline-strong);
+}
+
+/* Primary: "Click to enable Hide LinkedIn Jobs on …" */
+.green-button {
+  background: var(--ink);
+  border-color: transparent;
+  color: var(--on-ink);
+  min-height: 32px;
+  padding: 5px 14px;
+}
+
+.green-button:hover,
+.green-button:active {
+  background: var(--ink);
+  opacity: 0.86;
+}
+
+.green-button b {
+  font-weight: inherit;
+}
+
+/* Enabled: a quiet status line with a check, no longer a control */
+button.enabled {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-secondary);
+  cursor: default;
+  font-weight: 400;
+  font-size: 15px;
+  min-height: 0;
+  padding: 0;
+}
+
+button.enabled b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+button.enabled::before {
+  border-bottom: 2px solid var(--positive);
+  border-left: 2px solid var(--positive);
+  content: "";
+  display: inline-block;
+  height: 6px;
+  margin: 0 10px 0 2px;
+  transform: translateY(-4px) rotate(-45deg);
+  width: 11px;
+}
+
+:disabled {
+  pointer-events: none;
+}
+
+/* status.js flashes this button's background (black/white to green or red)
+   while it is disabled; keep the label readable over that flash. */
+#restore-button:disabled {
+  border-color: transparent;
+  color: var(--on-ink);
+}
+
+/* Grouped rows (Data, Preferences) */
+
+.group {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  gap: 12px 24px;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 10px 12px 10px 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--hairline);
+}
+
+.row-text {
+  min-width: 0;
+}
+
+.row button {
+  background: var(--bg);
+}
+
+.row button:hover {
+  background: var(--surface-hover);
+}
+
+/* Switch */
+
+.switch-row {
+  cursor: pointer;
+  padding-right: 16px;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  background: var(--hairline-strong);
+  border-radius: 9px;
+  cursor: pointer;
+  flex: none;
+  height: 18px;
+  margin: 0;
+  position: relative;
+  transition: background-color 140ms ease-out;
+  width: 30px;
+}
+
+input[type="checkbox"]::after {
+  background: var(--knob);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.5px rgba(15, 15, 15, 0.08), 0 1px 2px rgba(15, 15, 15, 0.2);
+  content: "";
+  height: 14px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition: transform 140ms ease-out;
+  width: 14px;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+  transform: translateX(12px);
+}
+
+/* Focus */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Narrow windows */
+
+@media (max-width: 540px) {
   body {
-    background-color: hsl(160, 16%, calc(100% - 96%));
-    color: hsl(0, 0%, calc(100% - 20%));
-  }
-
-  .status-container {
-    background-color: hsl(0, 0%, calc(100% - 100%));
-    box-shadow: 0 4px 12px hsl(0, 0%, calc(100% - 0%), 0.08);
-  }
-
-  header {
-    border-bottom: 2px solid hsl(0, 0%, calc(100% - 88%));
+    padding: 40px 20px 64px;
   }
 
   h1 {
-    color: hsl(0, 0%, calc(100% - 0%));
+    font-size: 26px;
   }
 
-  h3 {
-    color: hsl(0, 0%, calc(100% - 33%));
+  .row:not(.switch-row) {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px 16px;
   }
+}
 
-  .release-date {
-    color: hsl(0, 0%, calc(100% - 47%));
-  }
-
-  button {
-    background: hsl(0, 0%, calc(100% - 90%));
-  }
-
-  button.enabled::before {
-    border-bottom: 2px solid hsl(0, 0%, calc(100% - 20%));
-    border-left: 2px solid hsl(0, 0%, calc(100% - 20%));
-  }
-
-  .text-button {
-    color: hsl(0, 0%, calc(100% - 0%));
-  }
-
-  .green-button {
-    background: hsl(120, 100%, calc(100% - 25%));
-    color: hsl(0, 0%, calc(100% - 100%));
-  }
-
-  .black-button {
-    background: hsl(0, 0%, calc(100% - 0%));
-    color: hsl(0, 0%, calc(100% - 100%));
-  }
-
-  label:has(input[type="checkbox"]) {
-    background: hsl(200, 0%, calc(100% - 90%));
-  }
-
-  label:has(input[type="checkbox"]:checked) {
-    background: hsl(200, 100%, calc(100% - 25%));
-    color: hsl(0, 0%, calc(100% - 100%));
-  }
-
-  input[type="checkbox"] {
-    background: hsl(0, 0%, calc(100% - 100%));
-  }
-
-  input[type="checkbox"]:checked {
-    background: hsl(200, 100%, calc(100% - 90%));
-  }
-
-  input[type="checkbox"]::after {
-    border-bottom: 2px solid hsl(200, 100%, calc(100% - 10%));
-    border-left: 2px solid hsl(200, 100%, calc(100% - 10%));
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }

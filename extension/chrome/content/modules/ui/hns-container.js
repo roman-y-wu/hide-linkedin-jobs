@@ -4,8 +4,11 @@ const hnsContainer = {
   html: `
     <div class="hns-container">
       <div class="hns-unblocked-job">
-        <button class="hns-block-button">
-          <span>Block</span>
+        <button class="hns-block-button" title="Block">
+          <svg aria-hidden="true" viewBox="0 0 16 16">
+            <circle cx="8" cy="8" r="6.2" />
+            <path d="M3.7 12.3 12.3 3.7" />
+          </svg>
         </button>
       </div>
       <div class="hns-blocked-job toggles"></div>

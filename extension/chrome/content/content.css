@@ -1,3 +1,10 @@
+/* In-page UI injected into job cards.
+   Design brief: docs/plans/2026-12-03-ui-redesign.md
+   Every declaration is !important and scoped under .hns-* because these styles
+   compete with the job board's own CSS. */
+
+/* ---------- Listing-level behaviour (contracts with job-listings.js) ---------- */
+
 html [data-hns-job-listing] {
   position: relative !important;
 }
@@ -19,18 +26,89 @@ html[data-hns-remove-block-buttons="true"] .hns-block-button {
   display: none !important;
 }
 
+/* ---------- Container, reset and tokens ---------- */
+
 .hns-container {
   all: unset !important;
+
+  --hns-bg: #ffffff !important;
+  --hns-veil: rgba(255, 255, 255, 0.82) !important;
+  --hns-surface: #f7f7f5 !important;
+  --hns-surface-hover: #efefed !important;
+  --hns-ink: #37352f !important;
+  --hns-ink-secondary: #787774 !important;
+  --hns-ink-tertiary: #a5a29a !important;
+  --hns-hairline: rgba(55, 53, 47, 0.09) !important;
+  --hns-hairline-strong: rgba(55, 53, 47, 0.16) !important;
+  --hns-accent: #2383e2 !important;
+  --hns-danger: #e03e3e !important;
+  --hns-danger-surface: rgba(224, 62, 62, 0.08) !important;
+  --hns-danger-border: rgba(224, 62, 62, 0.4) !important;
+  --hns-elevation: 0 4px 16px rgba(15, 15, 15, 0.1), 0 0 0 1px var(--hns-hairline) !important;
+
+  --hns-tag-company-fg: #37352f !important;
+  --hns-tag-company-bg: rgba(55, 53, 47, 0.06) !important;
+  --hns-tag-keyword-fg: #448361 !important;
+  --hns-tag-keyword-bg: #edf3ec !important;
+  --hns-tag-job-fg: #337ea9 !important;
+  --hns-tag-job-bg: #e7f3f8 !important;
+  --hns-tag-promoted-fg: #cb912f !important;
+  --hns-tag-promoted-bg: #fbf3db !important;
+  --hns-tag-language-fg: #9065b0 !important;
+  --hns-tag-language-bg: #f6f3f9 !important;
+
+  --hns-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
+  --hns-duration: 140ms !important;
+  --hns-ease: var(--hns-duration) ease-out !important;
+
   background: transparent !important;
+  box-sizing: border-box !important;
+  color: var(--hns-ink) !important;
   display: none !important;
-  font-size: 16px !important;
+  font-family: var(--hns-font) !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
   height: 100% !important;
   left: 0 !important;
+  letter-spacing: normal !important;
   line-height: 1.4 !important;
   pointer-events: none !important;
   position: absolute !important;
+  text-align: left !important;
+  text-transform: none !important;
   top: 0 !important;
   width: 100% !important;
+}
+
+/* Dark tokens follow the page itself: job-listings.js sets data-hns-theme
+   from LinkedIn's real background colour, so the OS setting and LinkedIn's
+   own theme can differ without the overlay clashing with the cards. */
+html[data-hns-theme="dark"] .hns-container {
+  --hns-bg: #191919 !important;
+  --hns-veil: rgba(25, 25, 25, 0.82) !important;
+  --hns-surface: #202020 !important;
+  --hns-surface-hover: #2c2c2c !important;
+  --hns-ink: rgba(255, 255, 255, 0.81) !important;
+  --hns-ink-secondary: #9b9b9b !important;
+  --hns-ink-tertiary: #6f6f6f !important;
+  --hns-hairline: rgba(255, 255, 255, 0.094) !important;
+  --hns-hairline-strong: rgba(255, 255, 255, 0.13) !important;
+  --hns-danger: #ff7369 !important;
+  --hns-danger-surface: rgba(255, 115, 105, 0.12) !important;
+  --hns-danger-border: rgba(255, 115, 105, 0.45) !important;
+  --hns-elevation: 0 4px 16px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--hns-hairline-strong) !important;
+
+  --hns-tag-company-fg: rgba(255, 255, 255, 0.81) !important;
+  --hns-tag-company-bg: rgba(255, 255, 255, 0.07) !important;
+  --hns-tag-keyword-fg: #529e72 !important;
+  --hns-tag-keyword-bg: #243d30 !important;
+  --hns-tag-job-fg: #5e9fd0 !important;
+  --hns-tag-job-bg: #143a4e !important;
+  --hns-tag-promoted-fg: #c19138 !important;
+  --hns-tag-promoted-bg: #564328 !important;
+  --hns-tag-language-fg: #9d68d3 !important;
+  --hns-tag-language-bg: #3c2d49 !important;
 }
 
 .hns-container:has(.hns-block-attribute-toggle) {
@@ -54,390 +132,414 @@ html[data-hns-remove-block-buttons="true"] .hns-block-button {
 }
 
 .hns-container :focus-visible {
-  outline: 4px solid hsl(0, 0%, 0%, 0.5) !important;
+  outline: 2px solid var(--hns-accent) !important;
+  outline-offset: 2px !important;
 }
 
-.hns-blocked-job,
-.hns-unblocked-job {
-  align-content: center !important;
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap !important;
+/* ---------- The two layers: block controls / hidden-job veil ---------- */
+
+.hns-container .hns-blocked-job,
+.hns-container .hns-unblocked-job {
+  box-sizing: border-box !important;
   height: 100% !important;
-  justify-content: center !important;
   left: 0 !important;
   position: absolute !important;
   top: 0 !important;
   width: 100% !important;
 }
 
-.hns-blocked-job {
-  align-content: space-evenly !important;
-  align-items: center !important;
-  backdrop-filter: blur(20px) !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.1) !important;
-  box-sizing: border-box !important;
-  cursor: default !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: space-evenly !important;
-  opacity: 0 !important;
-  overflow-x: auto !important;
+.hns-container .hns-unblocked-job {
+  background: transparent !important;
+  display: block !important;
+  opacity: 1 !important;
   pointer-events: none !important;
-  transition: opacity 200ms ease-out 200ms !important;
+  transition: opacity var(--hns-ease) !important;
+  z-index: 2 !important;
+}
+
+.hns-container:has([data-hns-blocked-attribute]) .hns-unblocked-job {
+  opacity: 0 !important;
+  transition:
+    opacity var(--hns-ease),
+    visibility 0s linear var(--hns-duration) !important;
+  visibility: hidden !important;
+  z-index: 1 !important;
+}
+
+/* Veil: a calm wash over a lightly blurred card, chips in one wrapping row. */
+.hns-container .hns-blocked-job {
+  -webkit-backdrop-filter: blur(7px) !important;
+  align-content: center !important;
+  align-items: center !important;
+  backdrop-filter: blur(7px) !important;
+  background: var(--hns-veil) !important;
+  cursor: default !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 5px 6px !important;
+  justify-content: flex-start !important;
+  opacity: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 6px 12px !important;
+  scrollbar-width: thin !important;
+  pointer-events: none !important;
+  transition:
+    opacity var(--hns-ease),
+    visibility 0s linear var(--hns-duration) !important;
+  visibility: hidden !important;
   z-index: 1 !important;
 }
 
 .hns-container:has([data-hns-blocked-attribute]) .hns-blocked-job {
   opacity: 1 !important;
   pointer-events: auto !important;
-  transition: opacity 200ms ease-out !important;
+  transition: opacity var(--hns-ease) !important;
   user-select: none !important;
+  visibility: visible !important;
   z-index: 2 !important;
 }
 
-.hns-unblocked-job {
-  backdrop-filter: blur(0) !important;
-  background: hsl(0, 0%, 50%, 0) !important;
-  justify-content: end !important;
-  opacity: 1 !important;
-  pointer-events: none !important;
-  transition: opacity 200ms ease-out 200ms !important;
-  z-index: 2 !important;
-}
+/* ---------- Block button ----------
+   A 32px icon button that sits directly under LinkedIn's own dismiss "x",
+   in the same column and at the same size. job-listings.js measures that
+   button on every card and sets --hns-anchor-top / --hns-anchor-right, so
+   the position holds across LinkedIn's layouts (search results, the jobs
+   home lists) and card heights. */
 
-.hns-container:has([data-hns-blocked-attribute]) .hns-unblocked-job {
-  opacity: 0 !important;
-  pointer-events: auto !important;
-  transition: opacity 200ms ease-out !important;
-  z-index: 1 !important;
-}
-
-.hns-block-button {
+.hns-container .hns-block-button {
   align-items: center !important;
-  background: rgba(45, 45, 45, 0.95) !important;
-  border: none !important;
-  border-radius: 8px !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 50% !important;
   box-sizing: border-box !important;
-  color: #ffffff !important;
+  color: var(--hns-ink-secondary) !important;
   cursor: pointer !important;
   display: flex !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  height: 22px !important;
+  height: 32px !important;
   justify-content: center !important;
-  left: 8px !important;
-  padding: 0 8px !important;
+  left: auto !important;
+  padding: 0 !important;
   pointer-events: auto !important;
   position: absolute !important;
-  top: 74px !important;
-  transition: background 150ms ease-out !important;
-  white-space: nowrap !important;
-  width: 56px !important;
-}
-
-.hns-block-button:hover {
-  background: rgba(200, 30, 30, 0.95) !important;
-}
-
-.hns-block-button:active {
-  background: rgba(170, 25, 25, 1) !important;
-}
-
-.hns-block-button span {
-  color: inherit !important;
-  display: inline !important;
-  font-family: inherit !important;
-  font-size: inherit !important;
-  font-weight: inherit !important;
-}
-
-.hns-block-attribute-toggle {
-  --gap: 2.4px !important;
-  --hidden-indicator-height: 16px !important;
-  align-items: center !important;
-  border: 1px hsl(0, 0%, 30%) solid !important;
-  border-radius: 10px !important;
-  cursor: pointer !important;
-  display: flex !important;
-  flex-direction: column !important;
-  height: 67px !important;
-  justify-content: center !important;
-  margin: 10px !important;
-  min-width: max-content !important;
-  padding: 0 20px !important;
-  position: relative !important;
+  right: var(--hns-anchor-right, 8px) !important;
+  top: var(--hns-anchor-top, 40px) !important;
   transition:
-    background-color 200ms ease-out,
-    color 100ms ease-out !important;
+    background-color var(--hns-ease),
+    color var(--hns-ease) !important;
   user-select: none !important;
+  width: 32px !important;
 }
 
-.hns-block-attribute-toggle {
-  background: rgba(0, 0, 0, 0.05) !important;
-  color: rgba(0, 0, 0, 0.9) !important;
+.hns-container .hns-block-button svg {
+  display: block !important;
+  fill: none !important;
+  height: 16px !important;
+  pointer-events: none !important;
+  stroke: currentColor !important;
+  stroke-linecap: round !important;
+  stroke-width: 1.6 !important;
+  width: 16px !important;
 }
 
-.hns-block-attribute-toggle:hover {
-  background: rgba(0, 0, 0, 0.1) !important;
+/* "all: unset" above also resets SVG geometry (cx, cy, r and d are CSS
+   properties), so the icon's shape has to be restated here. */
+.hns-container .hns-block-button circle {
+  cx: 8px !important;
+  cy: 8px !important;
+  r: 6.2px !important;
 }
 
-.hns-block-attribute-toggle:active {
-  background: rgba(0, 0, 0, 0.15) !important;
+.hns-container .hns-block-button path {
+  d: path("M3.7 12.3 12.3 3.7") !important;
 }
 
-.hns-block-attribute-toggle[data-hns-blocked-attribute] {
-  background: rgba(0, 0, 0, 0.9) !important;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2) !important;
-  color: #ffffff !important;
+.hns-container .hns-block-button:hover,
+.hns-container .hns-block-button[aria-expanded="true"] {
+  background-color: var(--hns-danger-surface) !important;
+  color: var(--hns-danger) !important;
 }
 
-.hns-block-attribute-toggle[data-hns-blocked-attribute]:hover {
-  background: rgba(0, 0, 0, 0.8) !important;
+.hns-container .hns-block-button:active {
+  background-color: var(--hns-danger-border) !important;
 }
 
-.hns-block-attribute-toggle[data-hns-blocked-attribute]:active {
-  background: rgba(0, 0, 0, 0.7) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="promoted"] {
-  border: 1px hsl(60, 70%, 40%) solid !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="promoted"] {
-  background: hsl(60, 70%, 95%) !important;
-  color: hsl(60, 70%, 25%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="promoted"]:hover {
-  background: hsl(60, 70%, 90%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="promoted"]:active {
-  background: hsl(60, 70%, 85%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"] {
-  background: hsl(60, 70%, 45%) !important;
-  color: hsl(0, 0%, 0%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:hover {
-  background: hsl(60, 70%, 50%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:active {
-  background: hsl(60, 70%, 55%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="keyword"] {
-  border: 1px hsl(150, 70%, 35%) solid !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="keyword"] {
-  background: hsl(150, 70%, 95%) !important;
-  color: hsl(150, 70%, 25%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="keyword"]:hover {
-  background: hsl(150, 70%, 90%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="keyword"]:active {
-  background: hsl(150, 70%, 85%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"] {
-  background: hsl(150, 70%, 40%) !important;
-  color: hsl(0, 0%, 0%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:hover {
-  background: hsl(150, 70%, 45%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:active {
-  background: hsl(150, 70%, 50%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="job"] {
-  border: 1px hsl(200, 70%, 40%) solid !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="job"] {
-  background: hsl(200, 70%, 95%) !important;
-  color: hsl(200, 70%, 25%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="job"]:hover {
-  background: hsl(200, 70%, 90%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-attribute="job"]:active {
-  background: hsl(200, 70%, 85%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"] {
-  background: hsl(200, 70%, 45%) !important;
-  color: hsl(0, 0%, 0%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:hover {
-  background: hsl(200, 70%, 50%) !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:active {
-  background: hsl(200, 70%, 55%) !important;
-}
-
-.hns-block-attribute-toggle-attribute {
-  font-size: 10px !important;
-  font-weight: bold !important;
-  max-width: 25ch !important;
-  overflow: hidden !important;
-  text-align: center !important;
-  text-overflow: ellipsis !important;
-  transition: transform 200ms ease-out !important;
-  white-space: nowrap !important;
-}
-
-.hns-block-attribute-toggle-text {
-  font-size: 12px !important;
-  max-width: 25ch !important;
-  overflow: hidden !important;
-  text-align: center !important;
-  text-overflow: ellipsis !important;
-  transition: transform 200ms ease-out !important;
-  white-space: nowrap !important;
-}
-
-.hns-block-attribute-toggle-hidden-indicator {
-  align-items: center !important;
-  background: #2563eb !important;
-  border-radius: 9999px !important;
-  color: #ffffff !important;
-  display: grid !important;
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  height: var(--hidden-indicator-height) !important;
-  letter-spacing: 0.025em !important;
-  position: absolute !important;
-  text-align: center !important;
-  top: calc(58% + (var(--hidden-indicator-height) * 0.5) + var(--gap)) !important;
-  width: 58px !important;
-}
-
-.hns-container[data-hns-job-board-id="indeed"] .hns-block-attribute-toggle-hidden-indicator {
-  line-height: 1 !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-hidden-indicator {
-  opacity: 1 !important;
-  transition:
-    opacity 200ms ease-out 100ms,
-    transform 200ms ease-out !important;
-}
-
-.hns-block-attribute-toggle .hns-block-attribute-toggle-hidden-indicator {
-  opacity: 0 !important;
-  transition:
-    opacity 200ms ease-out,
-    transform 200ms ease-out !important;
-}
-
-.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-attribute,
-.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-text,
-.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-hidden-indicator {
-  transform: translateY(calc((var(--hidden-indicator-height) + var(--gap)) * -0.5)) !important;
-}
-
-/* Block options menu (shown when no default block attribute is set).
-   It replaces the bottom-left "Block" pill while open and is anchored at the
-   top-left of the card so it stays within the job listing it belongs to. */
-.hns-unblocked-job:has(.hns-menu) .hns-block-button {
+/* Too small to be a real job card (LinkedIn placeholders): show nothing. */
+[data-hns-job-listing][data-hns-too-small] .hns-unblocked-job {
   display: none !important;
 }
 
-.hns-menu {
-  --color-danger: rgba(45, 45, 45, 0.95) !important;
-  --color-danger-hover: rgba(200, 30, 30, 0.95) !important;
-  --color-danger-active: rgba(170, 25, 25, 1) !important;
-  background-color: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
-  border-radius: 8px !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+/* ---------- Attribute chips (on the veil) ---------- */
+
+.hns-container .hns-block-attribute-toggle {
+  --hns-tag-fg: var(--hns-tag-company-fg) !important;
+  --hns-tag-bg: var(--hns-tag-company-bg) !important;
+  align-items: center !important;
+  background-color: var(--hns-bg) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px var(--hns-hairline-strong) !important;
   box-sizing: border-box !important;
-  color: rgba(0, 0, 0, 0.9) !important;
-  display: block !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  color: var(--hns-ink-secondary) !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: row !important;
+  font-family: var(--hns-font) !important;
   font-size: 12px !important;
-  left: 8px !important;
+  font-weight: 400 !important;
+  gap: 6px !important;
+  height: 24px !important;
+  line-height: 1 !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 8px !important;
+  position: relative !important;
+  transition:
+    box-shadow var(--hns-ease),
+    color var(--hns-ease) !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-attribute="keyword"] {
+  --hns-tag-fg: var(--hns-tag-keyword-fg) !important;
+  --hns-tag-bg: var(--hns-tag-keyword-bg) !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-attribute="job"] {
+  --hns-tag-fg: var(--hns-tag-job-fg) !important;
+  --hns-tag-bg: var(--hns-tag-job-bg) !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-attribute="promoted"] {
+  --hns-tag-fg: var(--hns-tag-promoted-fg) !important;
+  --hns-tag-bg: var(--hns-tag-promoted-bg) !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-attribute="frenchOnly"] {
+  --hns-tag-fg: var(--hns-tag-language-fg) !important;
+  --hns-tag-bg: var(--hns-tag-language-bg) !important;
+}
+
+/* Not blocking: outline only, and a shorter value so it stays in the background.
+   Clicking blocks, so hover borrows the danger colour. */
+.hns-container .hns-block-attribute-toggle:not([data-hns-blocked-attribute]) .hns-block-attribute-toggle-text {
+  font-weight: 400 !important;
+  max-width: 18ch !important;
+}
+
+.hns-container .hns-block-attribute-toggle:not([data-hns-blocked-attribute]):hover {
+  background-image: linear-gradient(var(--hns-danger-surface), var(--hns-danger-surface)) !important;
+  box-shadow: inset 0 0 0 1px var(--hns-danger-border) !important;
+  color: var(--hns-danger) !important;
+}
+
+/* Blocking: tinted tag, listed first. Clicking unhides. The tint is a flat
+   layer over --hns-bg so translucent tints stay clean on the blurred card. */
+.hns-container .hns-block-attribute-toggle[data-hns-blocked-attribute] {
+  background-image: linear-gradient(var(--hns-tag-bg), var(--hns-tag-bg)) !important;
+  box-shadow: inset 0 0 0 1px transparent !important;
+  color: var(--hns-tag-fg) !important;
+  order: -1 !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-blocked-attribute]:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hns-tag-fg) 38%, transparent) !important;
+}
+
+.hns-container .hns-block-attribute-toggle-attribute,
+.hns-container .hns-block-attribute-toggle-text {
+  color: inherit !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  white-space: nowrap !important;
+}
+
+/* Attribute name as a muted prefix: "Company  Agoda" */
+.hns-container .hns-block-attribute-toggle-attribute {
+  font-weight: 400 !important;
+  opacity: 0.62 !important;
+}
+
+.hns-container .hns-block-attribute-toggle-text {
+  flex: 0 1 auto !important;
+  font-weight: 500 !important;
+  max-width: 28ch !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: opacity var(--hns-ease) !important;
+}
+
+/* "Hidden" indicator: kept in the DOM, drawn as a small eye-off glyph on
+   active chips only. On hover it becomes an open eye ("click to unhide"). */
+.hns-container .hns-block-attribute-toggle-hidden-indicator {
+  display: none !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-hidden-indicator {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z'/%3E%3Ccircle cx='8' cy='8' r='1.9'/%3E%3Cpath d='M2.5 13.5l11-11'/%3E%3C/svg%3E") center / 13px 13px no-repeat !important;
+  background-color: var(--hns-tag-fg) !important;
+  color: transparent !important;
+  display: block !important;
+  flex: 0 0 13px !important;
+  font-size: 0 !important;
+  height: 13px !important;
+  margin-left: -1px !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z'/%3E%3Ccircle cx='8' cy='8' r='1.9'/%3E%3Cpath d='M2.5 13.5l11-11'/%3E%3C/svg%3E") center / 13px 13px no-repeat !important;
+  opacity: 0.55 !important;
+  overflow: hidden !important;
+  transition: opacity var(--hns-ease) !important;
+  width: 13px !important;
+}
+
+.hns-container .hns-block-attribute-toggle[data-hns-blocked-attribute]:hover .hns-block-attribute-toggle-hidden-indicator,
+.hns-container .hns-block-attribute-toggle[data-hns-blocked-attribute]:focus-visible .hns-block-attribute-toggle-hidden-indicator {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z'/%3E%3Ccircle cx='8' cy='8' r='1.9'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z'/%3E%3Ccircle cx='8' cy='8' r='1.9'/%3E%3C/svg%3E") !important;
+  opacity: 1 !important;
+}
+
+/* ---------- Block options menu ----------
+   Shown when no default block attribute is set. It replaces the block button
+   while open and opens from the same top-right corner (over LinkedIn's
+   dismiss "x"), growing leftwards and down. */
+
+.hns-container .hns-unblocked-job:has(.hns-menu) .hns-block-button {
+  display: none !important;
+}
+
+.hns-container .hns-menu {
+  background-color: var(--hns-bg) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--hns-elevation) !important;
+  box-sizing: border-box !important;
+  color: var(--hns-ink) !important;
+  display: block !important;
+  font-family: var(--hns-font) !important;
+  font-size: 12px !important;
+  left: auto !important;
+  line-height: 1.4 !important;
   max-width: calc(100% - 16px) !important;
-  padding: 6px !important;
+  padding: 4px !important;
   pointer-events: auto !important;
   position: absolute !important;
-  top: 8px !important;
-  width: 168px !important;
+  right: var(--hns-anchor-right, 8px) !important;
+  top: calc(var(--hns-anchor-top, 40px) - 32px) !important;
+  width: 176px !important;
   z-index: 3 !important;
 }
 
-.hns-menu ul {
-  display: grid !important;
-  gap: 4px !important;
+.hns-container .hns-menu ul {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
 }
 
-.hns-menu button {
-  background: var(--color-danger) !important;
+.hns-container .hns-menu li {
+  display: block !important;
+}
+
+/* Keyword field sits on top, set apart from the rows. */
+.hns-container .hns-menu li:has(input) {
+  margin-bottom: 3px !important;
+}
+
+/* Divider above the last row (Cancel), spanning the full menu width. */
+.hns-container .hns-menu li:last-child:not(:first-child) {
+  border-top: 1px solid var(--hns-hairline) !important;
+  margin: 3px -4px 0 !important;
+  padding: 3px 4px 0 !important;
+}
+
+.hns-container .hns-menu button {
+  background-color: transparent !important;
   border-radius: 6px !important;
   box-sizing: border-box !important;
-  color: #ffffff !important;
+  color: var(--hns-danger) !important;
   cursor: pointer !important;
   display: block !important;
-  font-weight: 600 !important;
-  padding: 4px 8px !important;
-  text-align: center !important;
-  transition: background 150ms ease-out !important;
+  font-family: var(--hns-font) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  height: 25px !important;
+  line-height: 25px !important;
+  overflow: hidden !important;
+  padding: 0 8px !important;
+  text-align: left !important;
+  text-overflow: ellipsis !important;
+  /* Sentence case: JS labels the rows "Block Company" / "Block Job". */
+  text-transform: lowercase !important;
+  transition: background-color var(--hns-ease) !important;
+  user-select: none !important;
+  white-space: nowrap !important;
   width: 100% !important;
 }
 
-.hns-menu button:hover {
-  background: var(--color-danger-hover) !important;
+.hns-container .hns-menu button::first-letter {
+  text-transform: uppercase !important;
 }
 
-.hns-menu button:active {
-  background: var(--color-danger-active) !important;
+.hns-container .hns-menu button:hover {
+  background-color: var(--hns-surface-hover) !important;
 }
 
-.hns-menu button.black-button {
-  background: rgba(0, 0, 0, 0.06) !important;
-  color: rgba(0, 0, 0, 0.9) !important;
+.hns-container .hns-menu button:active {
+  background-color: var(--hns-danger-surface) !important;
 }
 
-.hns-menu button.black-button:hover {
-  background: rgba(0, 0, 0, 0.1) !important;
+.hns-container .hns-menu button:focus-visible {
+  outline-offset: -2px !important;
 }
 
-.hns-menu button.black-button:active {
-  background: rgba(0, 0, 0, 0.15) !important;
+.hns-container .hns-menu button.black-button {
+  color: var(--hns-ink-secondary) !important;
+  font-weight: 400 !important;
 }
 
-.hns-menu input[type="text"] {
-  background: hsl(0, 0%, 100%) !important;
-  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+.hns-container .hns-menu button.black-button:hover {
+  color: var(--hns-ink) !important;
+}
+
+.hns-container .hns-menu button.black-button:active {
+  background-color: var(--hns-surface-hover) !important;
+}
+
+.hns-container .hns-menu input[type="text"] {
+  background-color: var(--hns-surface) !important;
+  border: 1px solid var(--hns-hairline-strong) !important;
   border-radius: 6px !important;
   box-sizing: border-box !important;
-  color: hsl(0, 0%, 0%) !important;
-  cursor: auto !important;
+  caret-color: var(--hns-accent) !important;
+  color: var(--hns-ink) !important;
+  cursor: text !important;
   display: block !important;
-  padding: 4px 8px !important;
+  font-family: var(--hns-font) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  height: 28px !important;
+  line-height: 16px !important;
+  padding: 0 8px !important;
+  transition: border-color var(--hns-ease) !important;
+  user-select: text !important;
   width: 100% !important;
 }
 
-.hns-menu input[type="text"]::placeholder {
-  color: hsl(0, 0%, 46%) !important;
+/* The field is focused as soon as the menu opens: draw the accent ring on the
+   border itself so it does not crowd the rows below. */
+.hns-container .hns-menu input[type="text"]:focus-visible {
+  border-color: var(--hns-accent) !important;
+  outline: 1px solid var(--hns-accent) !important;
+  outline-offset: 0 !important;
+}
+
+.hns-container .hns-menu input[type="text"]::placeholder {
+  color: var(--hns-ink-tertiary) !important;
+  opacity: 1 !important;
 }
 
 .hns-container[data-hns-job-board-id="glassdoor"]:has(.hns-menu) {
@@ -452,167 +554,10 @@ html[data-hns-remove-block-buttons="true"] .hns-block-button {
   z-index: 4 !important;
 }
 
-/* Dark mode - dark overlay for dark LinkedIn */
-@media (prefers-color-scheme: dark) {
-  .hns-blocked-job {
-    background: rgba(33, 37, 43, 0.85) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
-  }
+/* ---------- Motion ---------- */
 
-  .hns-container :focus-visible {
-    outline: 4px solid hsl(0, 0%, 100%, 0.6) !important;
-  }
-
-  .hns-block-button {
-    background: rgba(60, 60, 60, 0.95) !important;
-  }
-
-  .hns-block-button:hover {
-    background: rgba(200, 30, 30, 0.95) !important;
-  }
-
-  .hns-block-button:active {
-    background: rgba(170, 25, 25, 1) !important;
-  }
-
-  .hns-block-attribute-toggle {
-    border: 1px hsl(0, 0%, 100%) solid !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-    color: rgba(255, 255, 255, 0.9) !important;
-  }
-
-  .hns-block-attribute-toggle:hover {
-    background: rgba(255, 255, 255, 0.1) !important;
-  }
-
-  .hns-block-attribute-toggle:active {
-    background: rgba(255, 255, 255, 0.15) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute] {
-    background: rgba(255, 255, 255, 0.95) !important;
-    color: #0f172a !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute]:hover {
-    background: rgba(255, 255, 255, 0.85) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute]:active {
-    background: rgba(255, 255, 255, 0.75) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="promoted"] {
-    border: 1px hsl(60, 50%, 80%) solid !important;
-    background: hsl(60, 50%, 80%, 0) !important;
-    color: hsl(60, 50%, 80%) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="promoted"]:hover {
-    background: hsl(60, 50%, 80%, 0.2) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="promoted"]:active {
-    background: hsl(60, 50%, 80%, 0.3) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"] {
-    background: hsl(60, 50%, 80%) !important;
-    color: hsl(0, 0%, 0%) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:hover {
-    background: hsl(60, 50%, 80%, 0.8) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:active {
-    background: hsl(60, 50%, 80%, 0.7) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="keyword"] {
-    border: 1px hsl(150, 50%, 80%) solid !important;
-    background: hsl(150, 50%, 80%, 0) !important;
-    color: hsl(150, 50%, 80%) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="keyword"]:hover {
-    background: hsl(150, 50%, 80%, 0.2) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="keyword"]:active {
-    background: hsl(150, 50%, 80%, 0.3) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"] {
-    background: hsl(150, 50%, 80%) !important;
-    color: hsl(0, 0%, 0%) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:hover {
-    background: hsl(150, 50%, 80%, 0.8) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:active {
-    background: hsl(150, 50%, 80%, 0.7) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="job"] {
-    border: 1px hsl(200, 100%, 80%) solid !important;
-    background: hsl(200, 100%, 80%, 0) !important;
-    color: hsl(200, 100%, 80%) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="job"]:hover {
-    background: hsl(200, 100%, 80%, 0.2) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-attribute="job"]:active {
-    background: hsl(200, 100%, 80%, 0.3) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"] {
-    background: hsl(200, 100%, 80%) !important;
-    color: hsl(0, 0%, 0%) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:hover {
-    background: hsl(200, 100%, 80%, 0.8) !important;
-  }
-
-  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:active {
-    background: hsl(200, 100%, 80%, 0.7) !important;
-  }
-
-  .hns-menu {
-    --color-danger: rgba(255, 255, 255, 0.14) !important;
-    background-color: rgb(38, 42, 48) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-    color: rgba(255, 255, 255, 0.9) !important;
-  }
-
-  .hns-menu button.black-button {
-    background: transparent !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
-    color: rgba(255, 255, 255, 0.9) !important;
-  }
-
-  .hns-menu button.black-button:hover {
-    background: rgba(255, 255, 255, 0.08) !important;
-  }
-
-  .hns-menu button.black-button:active {
-    background: rgba(255, 255, 255, 0.14) !important;
-  }
-
-  .hns-menu input[type="text"] {
-    background: rgba(0, 0, 0, 0.25) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
-  }
-
-  .hns-menu input[type="text"]::placeholder {
-    color: rgba(255, 255, 255, 0.5) !important;
+@media (prefers-reduced-motion: reduce) {
+  .hns-container {
+    --hns-duration: 0ms !important;
   }
 }
