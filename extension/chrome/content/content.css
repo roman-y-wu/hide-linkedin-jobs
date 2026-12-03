@@ -1,0 +1,618 @@
+html [data-hns-job-listing] {
+  position: relative !important;
+}
+
+html[data-hns-remove-hidden-jobs="true"] [data-hns-job-listing]:has([data-hns-blocked-attribute]) {
+  display: none !important;
+}
+
+html[data-hns-hide-symbols="true"] .hns-container {
+  display: none !important;
+}
+
+/* Hide Block button on LinkedIn dismissed jobs */
+[data-hns-job-listing][data-hns-linkedin-dismissed] .hns-unblocked-job {
+  display: none !important;
+}
+
+html[data-hns-remove-block-buttons="true"] .hns-block-button {
+  display: none !important;
+}
+
+.hns-container {
+  all: unset !important;
+  background: transparent !important;
+  display: none !important;
+  font-size: 16px !important;
+  height: 100% !important;
+  left: 0 !important;
+  line-height: 1.4 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  top: 0 !important;
+  width: 100% !important;
+}
+
+.hns-container:has(.hns-block-attribute-toggle) {
+  display: block !important;
+}
+
+.hns-container[data-hns-job-board-id="glassdoor"] {
+  z-index: 1 !important;
+}
+
+.hns-container[data-hns-job-board-id="indeed"] {
+  z-index: 1 !important;
+}
+
+.hns-container[data-hns-job-board-id="linkedIn"] {
+  z-index: 3 !important;
+}
+
+.hns-container * {
+  all: unset !important;
+}
+
+.hns-container :focus-visible {
+  outline: 4px solid hsl(0, 0%, 0%, 0.5) !important;
+}
+
+.hns-blocked-job,
+.hns-unblocked-job {
+  align-content: center !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  height: 100% !important;
+  justify-content: center !important;
+  left: 0 !important;
+  position: absolute !important;
+  top: 0 !important;
+  width: 100% !important;
+}
+
+.hns-blocked-job {
+  align-content: space-evenly !important;
+  align-items: center !important;
+  backdrop-filter: blur(20px) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.1) !important;
+  box-sizing: border-box !important;
+  cursor: default !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: space-evenly !important;
+  opacity: 0 !important;
+  overflow-x: auto !important;
+  pointer-events: none !important;
+  transition: opacity 200ms ease-out 200ms !important;
+  z-index: 1 !important;
+}
+
+.hns-container:has([data-hns-blocked-attribute]) .hns-blocked-job {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: opacity 200ms ease-out !important;
+  user-select: none !important;
+  z-index: 2 !important;
+}
+
+.hns-unblocked-job {
+  backdrop-filter: blur(0) !important;
+  background: hsl(0, 0%, 50%, 0) !important;
+  justify-content: end !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  transition: opacity 200ms ease-out 200ms !important;
+  z-index: 2 !important;
+}
+
+.hns-container:has([data-hns-blocked-attribute]) .hns-unblocked-job {
+  opacity: 0 !important;
+  pointer-events: auto !important;
+  transition: opacity 200ms ease-out !important;
+  z-index: 1 !important;
+}
+
+.hns-block-button {
+  align-items: center !important;
+  background: rgba(45, 45, 45, 0.95) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  display: flex !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  height: 22px !important;
+  justify-content: center !important;
+  left: 8px !important;
+  padding: 0 8px !important;
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: 74px !important;
+  transition: background 150ms ease-out !important;
+  white-space: nowrap !important;
+  width: 56px !important;
+}
+
+.hns-block-button:hover {
+  background: rgba(200, 30, 30, 0.95) !important;
+}
+
+.hns-block-button:active {
+  background: rgba(170, 25, 25, 1) !important;
+}
+
+.hns-block-button span {
+  color: inherit !important;
+  display: inline !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}
+
+.hns-block-attribute-toggle {
+  --gap: 2.4px !important;
+  --hidden-indicator-height: 16px !important;
+  align-items: center !important;
+  border: 1px hsl(0, 0%, 30%) solid !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 67px !important;
+  justify-content: center !important;
+  margin: 10px !important;
+  min-width: max-content !important;
+  padding: 0 20px !important;
+  position: relative !important;
+  transition:
+    background-color 200ms ease-out,
+    color 100ms ease-out !important;
+  user-select: none !important;
+}
+
+.hns-block-attribute-toggle {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: rgba(0, 0, 0, 0.9) !important;
+}
+
+.hns-block-attribute-toggle:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+.hns-block-attribute-toggle:active {
+  background: rgba(0, 0, 0, 0.15) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute] {
+  background: rgba(0, 0, 0, 0.9) !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute]:hover {
+  background: rgba(0, 0, 0, 0.8) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute]:active {
+  background: rgba(0, 0, 0, 0.7) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="promoted"] {
+  border: 1px hsl(60, 70%, 40%) solid !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="promoted"] {
+  background: hsl(60, 70%, 95%) !important;
+  color: hsl(60, 70%, 25%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="promoted"]:hover {
+  background: hsl(60, 70%, 90%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="promoted"]:active {
+  background: hsl(60, 70%, 85%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"] {
+  background: hsl(60, 70%, 45%) !important;
+  color: hsl(0, 0%, 0%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:hover {
+  background: hsl(60, 70%, 50%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:active {
+  background: hsl(60, 70%, 55%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="keyword"] {
+  border: 1px hsl(150, 70%, 35%) solid !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="keyword"] {
+  background: hsl(150, 70%, 95%) !important;
+  color: hsl(150, 70%, 25%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="keyword"]:hover {
+  background: hsl(150, 70%, 90%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="keyword"]:active {
+  background: hsl(150, 70%, 85%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"] {
+  background: hsl(150, 70%, 40%) !important;
+  color: hsl(0, 0%, 0%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:hover {
+  background: hsl(150, 70%, 45%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:active {
+  background: hsl(150, 70%, 50%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="job"] {
+  border: 1px hsl(200, 70%, 40%) solid !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="job"] {
+  background: hsl(200, 70%, 95%) !important;
+  color: hsl(200, 70%, 25%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="job"]:hover {
+  background: hsl(200, 70%, 90%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-attribute="job"]:active {
+  background: hsl(200, 70%, 85%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"] {
+  background: hsl(200, 70%, 45%) !important;
+  color: hsl(0, 0%, 0%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:hover {
+  background: hsl(200, 70%, 50%) !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:active {
+  background: hsl(200, 70%, 55%) !important;
+}
+
+.hns-block-attribute-toggle-attribute {
+  font-size: 10px !important;
+  font-weight: bold !important;
+  max-width: 25ch !important;
+  overflow: hidden !important;
+  text-align: center !important;
+  text-overflow: ellipsis !important;
+  transition: transform 200ms ease-out !important;
+  white-space: nowrap !important;
+}
+
+.hns-block-attribute-toggle-text {
+  font-size: 12px !important;
+  max-width: 25ch !important;
+  overflow: hidden !important;
+  text-align: center !important;
+  text-overflow: ellipsis !important;
+  transition: transform 200ms ease-out !important;
+  white-space: nowrap !important;
+}
+
+.hns-block-attribute-toggle-hidden-indicator {
+  align-items: center !important;
+  background: #2563eb !important;
+  border-radius: 9999px !important;
+  color: #ffffff !important;
+  display: grid !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  height: var(--hidden-indicator-height) !important;
+  letter-spacing: 0.025em !important;
+  position: absolute !important;
+  text-align: center !important;
+  top: calc(58% + (var(--hidden-indicator-height) * 0.5) + var(--gap)) !important;
+  width: 58px !important;
+}
+
+.hns-container[data-hns-job-board-id="indeed"] .hns-block-attribute-toggle-hidden-indicator {
+  line-height: 1 !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-hidden-indicator {
+  opacity: 1 !important;
+  transition:
+    opacity 200ms ease-out 100ms,
+    transform 200ms ease-out !important;
+}
+
+.hns-block-attribute-toggle .hns-block-attribute-toggle-hidden-indicator {
+  opacity: 0 !important;
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out !important;
+}
+
+.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-attribute,
+.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-text,
+.hns-block-attribute-toggle[data-hns-blocked-attribute] .hns-block-attribute-toggle-hidden-indicator {
+  transform: translateY(calc((var(--hidden-indicator-height) + var(--gap)) * -0.5)) !important;
+}
+
+/* Block options menu (shown when no default block attribute is set).
+   It replaces the bottom-left "Block" pill while open and is anchored at the
+   top-left of the card so it stays within the job listing it belongs to. */
+.hns-unblocked-job:has(.hns-menu) .hns-block-button {
+  display: none !important;
+}
+
+.hns-menu {
+  --color-danger: rgba(45, 45, 45, 0.95) !important;
+  --color-danger-hover: rgba(200, 30, 30, 0.95) !important;
+  --color-danger-active: rgba(170, 25, 25, 1) !important;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+  box-sizing: border-box !important;
+  color: rgba(0, 0, 0, 0.9) !important;
+  display: block !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 12px !important;
+  left: 8px !important;
+  max-width: calc(100% - 16px) !important;
+  padding: 6px !important;
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: 8px !important;
+  width: 168px !important;
+  z-index: 3 !important;
+}
+
+.hns-menu ul {
+  display: grid !important;
+  gap: 4px !important;
+}
+
+.hns-menu button {
+  background: var(--color-danger) !important;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  display: block !important;
+  font-weight: 600 !important;
+  padding: 4px 8px !important;
+  text-align: center !important;
+  transition: background 150ms ease-out !important;
+  width: 100% !important;
+}
+
+.hns-menu button:hover {
+  background: var(--color-danger-hover) !important;
+}
+
+.hns-menu button:active {
+  background: var(--color-danger-active) !important;
+}
+
+.hns-menu button.black-button {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: rgba(0, 0, 0, 0.9) !important;
+}
+
+.hns-menu button.black-button:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+.hns-menu button.black-button:active {
+  background: rgba(0, 0, 0, 0.15) !important;
+}
+
+.hns-menu input[type="text"] {
+  background: hsl(0, 0%, 100%) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+  color: hsl(0, 0%, 0%) !important;
+  cursor: auto !important;
+  display: block !important;
+  padding: 4px 8px !important;
+  width: 100% !important;
+}
+
+.hns-menu input[type="text"]::placeholder {
+  color: hsl(0, 0%, 46%) !important;
+}
+
+.hns-container[data-hns-job-board-id="glassdoor"]:has(.hns-menu) {
+  z-index: 2 !important;
+}
+
+.hns-container[data-hns-job-board-id="indeed"]:has(.hns-menu) {
+  z-index: 2 !important;
+}
+
+.hns-container[data-hns-job-board-id="linkedIn"]:has(.hns-menu) {
+  z-index: 4 !important;
+}
+
+/* Dark mode - dark overlay for dark LinkedIn */
+@media (prefers-color-scheme: dark) {
+  .hns-blocked-job {
+    background: rgba(33, 37, 43, 0.85) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .hns-container :focus-visible {
+    outline: 4px solid hsl(0, 0%, 100%, 0.6) !important;
+  }
+
+  .hns-block-button {
+    background: rgba(60, 60, 60, 0.95) !important;
+  }
+
+  .hns-block-button:hover {
+    background: rgba(200, 30, 30, 0.95) !important;
+  }
+
+  .hns-block-button:active {
+    background: rgba(170, 25, 25, 1) !important;
+  }
+
+  .hns-block-attribute-toggle {
+    border: 1px hsl(0, 0%, 100%) solid !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .hns-block-attribute-toggle:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .hns-block-attribute-toggle:active {
+    background: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #0f172a !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute]:hover {
+    background: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute]:active {
+    background: rgba(255, 255, 255, 0.75) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="promoted"] {
+    border: 1px hsl(60, 50%, 80%) solid !important;
+    background: hsl(60, 50%, 80%, 0) !important;
+    color: hsl(60, 50%, 80%) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="promoted"]:hover {
+    background: hsl(60, 50%, 80%, 0.2) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="promoted"]:active {
+    background: hsl(60, 50%, 80%, 0.3) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"] {
+    background: hsl(60, 50%, 80%) !important;
+    color: hsl(0, 0%, 0%) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:hover {
+    background: hsl(60, 50%, 80%, 0.8) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="promoted"]:active {
+    background: hsl(60, 50%, 80%, 0.7) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="keyword"] {
+    border: 1px hsl(150, 50%, 80%) solid !important;
+    background: hsl(150, 50%, 80%, 0) !important;
+    color: hsl(150, 50%, 80%) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="keyword"]:hover {
+    background: hsl(150, 50%, 80%, 0.2) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="keyword"]:active {
+    background: hsl(150, 50%, 80%, 0.3) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"] {
+    background: hsl(150, 50%, 80%) !important;
+    color: hsl(0, 0%, 0%) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:hover {
+    background: hsl(150, 50%, 80%, 0.8) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="keyword"]:active {
+    background: hsl(150, 50%, 80%, 0.7) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="job"] {
+    border: 1px hsl(200, 100%, 80%) solid !important;
+    background: hsl(200, 100%, 80%, 0) !important;
+    color: hsl(200, 100%, 80%) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="job"]:hover {
+    background: hsl(200, 100%, 80%, 0.2) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-attribute="job"]:active {
+    background: hsl(200, 100%, 80%, 0.3) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"] {
+    background: hsl(200, 100%, 80%) !important;
+    color: hsl(0, 0%, 0%) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:hover {
+    background: hsl(200, 100%, 80%, 0.8) !important;
+  }
+
+  .hns-block-attribute-toggle[data-hns-blocked-attribute][data-hns-attribute="job"]:active {
+    background: hsl(200, 100%, 80%, 0.7) !important;
+  }
+
+  .hns-menu {
+    --color-danger: rgba(255, 255, 255, 0.14) !important;
+    background-color: rgb(38, 42, 48) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .hns-menu button.black-button {
+    background: transparent !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .hns-menu button.black-button:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .hns-menu button.black-button:active {
+    background: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  .hns-menu input[type="text"] {
+    background: rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+  }
+
+  .hns-menu input[type="text"]::placeholder {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+}

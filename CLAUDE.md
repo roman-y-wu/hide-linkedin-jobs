@@ -4,31 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Hide LinkedIn Jobs is a browser extension (Chrome/Firefox) that hides unwanted job listings on LinkedIn, Indeed, and Glassdoor. Built with vanilla JavaScript using Manifest V3.
+Hide LinkedIn Jobs is a Chrome extension that hides unwanted job listings on LinkedIn. It is a fork of [Hide n' Seek](https://github.com/damianmgarcia/Hide-n-Seek) (remote `upstream`), trimmed to LinkedIn and restyled. Built with vanilla JavaScript using Manifest V3.
 
 ## Development
 
 **No build process** - Pure ES6 modules, no bundler or npm dependencies.
 
-**Development sync server** (saves blocked values to `extension/data/blocked-values.json`, which new installs load as their defaults):
+**Development sync server** (saves blocked values to `extension/chrome/data/blocked-values.json`, which new installs load as their defaults):
 ```bash
 npm run sync            # Run the sync server in the foreground
 npm run sync:install    # Keep it running in the background (macOS launchd, starts at login)
 npm run sync:uninstall  # Stop and remove the background server
 npm run sync:status     # Check whether the background server is running
 ```
-The server merges instead of overwriting: every value blocked in the extension is added to the file, and a value is removed only when it is explicitly unblocked. The extension pushes on every blocked-list change and each time its service worker starts, so blocks made while the server was down are caught up later.
+The server merges instead of overwriting: every value blocked in the extension is added to the file, and a value is removed only when it is explicitly unblocked (a list that shrinks, never a deleted key). The extension pushes on every blocked-list change and each time its service worker starts, so blocks made while the server was down are caught up later.
 
 **To test changes:**
-1. Load extension in Chrome: `chrome://extensions/` → Enable "Developer mode" → "Load unpacked" → select `extension/` folder
+1. Load extension in Chrome: `chrome://extensions/` → Enable "Developer mode" → "Load unpacked" → select `extension/chrome/` folder
 2. Click refresh icon on extension card after code changes
-3. Refresh the job board page
+3. Refresh the LinkedIn jobs page
 
-**Firefox testing:**
-1. Copy `other-manifests/firefox/manifest.json` to `extension/` (or symlink)
-2. Open `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" → select `extension/manifest.json`
+**Manual testing required** - Test on actual LinkedIn Jobs pages (`/jobs/` paths only; content scripts are registered for `listingPaths`).
 
-**Manual testing required** - Test on actual job board pages (LinkedIn Jobs, Indeed, Glassdoor).
+## Syncing with upstream
+
+```bash
+git fetch upstream
+git merge upstream/main
+```
+Fork-specific changes to keep when resolving conflicts: LinkedIn-only boards and manifest, "Hide LinkedIn Jobs" branding, no donation footer or upstream links, the popup/content restyle with dark mode, the "Block" text button, and the fork settings listed below. Upstream's `docs/README.md` is left as upstream's; the fork's README is the root `README.md`.
 
 ## Architecture
 
@@ -43,39 +47,37 @@ Content Scripts (job board pages)     Popup UI (extension icon click)
 
 ### Key Directories
 
-- `extension/content/` - Injected into job board pages, handles UI overlays and blocking
-- `extension/runtime/popup/` - Popup when clicking extension icon
-- `extension/runtime/background/` - Service worker for message routing
-- `extension/runtime/modules/` - Shared utilities (storage, job board configs, permissions)
+- `extension/chrome/content/` - Injected into job board pages, handles UI overlays and blocking
+- `extension/chrome/runtime/popup/` - Popup when clicking extension icon (`job-board/`, `job-search/`, `settings/`)
+- `extension/chrome/runtime/background/` - Service worker for message routing
+- `extension/chrome/runtime/modules/` - Shared utilities (storage, job board configs, permissions, dev sync)
+- `extension/chrome/data/blocked-values.json` - Default blocked values (written by the dev sync server)
 
 ### Core Files
 
-- `extension/runtime/modules/job-boards.js` - Job board definitions with CSS selectors and attribute configs
-- `extension/content/classes/attribute-blocker.js` - Core blocking logic per attribute type
-- `extension/content/classes/element-collector.js` - DOM mutation observer for detecting job listings
-- `extension/runtime/modules/storage.js` - Storage with chunking to handle quota limits
+- `runtime/modules/job-boards.js` - Job board definitions with CSS selectors and attribute configs
+- `runtime/modules/storage.js` - `initializeStorage` (migrations + defaults), local↔sync syncing with chunking
+- `runtime/modules/install.js` - Install/update: initializes storage, registers content scripts
+- `content/classes/attribute-blocker.js` - Core blocking logic per attribute type
+- `content/modules/job-listings.js` - Per-listing UI, display settings, fork features (dismissed jobs, French-only)
 
 ## Key Patterns
 
 ### Storage Keys
 ```
-JobAttributeManager.{jobBoardId}.{attributeId}.blockedJobAttributeValues
-JobDisplayManager.{jobBoardId}.removeHiddenJobs
-JobDisplayManager.{jobBoardId}.hideSymbols
+{jobBoardId}.{attributeId}.blocked          e.g. linkedIn.company.blocked, linkedIn.keyword.blocked
+{jobBoardId}.{attributeId}.blocked.backup
+removeHiddenJobs, removeBlockButtons, blockButtonAttribute   (upstream settings)
+hideSymbols, hideFrenchOnlyJobs                              (fork settings)
 ```
+`initializeStorage` deletes every key it does not know about (local and sync) on install, update and restore. **Any new setting must be registered in its `settings` array**, otherwise it is wiped on the next update.
 
 ### Message Routing
 ```javascript
 // Background registers handler
 addMessageListener("get job board", ({ message, sendResponse }) =>
-  sendResponse(getJobBoardByHostname(message.data.hostname))
+  sendResponse(getJobBoardByUrl(message.data.url))
 );
-
-// Content/popup sends message
-const jobBoard = await chrome.runtime.sendMessage({
-  request: "get job board",
-  data: { hostname: location.hostname }
-});
 ```
 
 ### CSS-Driven State
@@ -85,40 +87,15 @@ html[data-hns-hide-symbols="true"] .hns-container { display: none; }
 ```
 
 ### Job Board Configuration
-Each board in `job-boards.js` defines:
-- `domains` - URL patterns
-- `listingSelector` - CSS to find job cards
-- `attributes` - Blockable properties (Company, Keyword, Status) with selectors and processors
-
-## Adding a New Job Board
-
-1. Add config to `runtime/modules/job-boards.js`:
-```javascript
-{
-  domains: ["newsite.com"],
-  id: "newSite",
-  listingSelector: "selector-for-job-cards",
-  attributes: [{
-    name: "Company",
-    id: "companyName",
-    match: "exact",
-    selector: "selector-for-company-name",
-    processors: [trim],
-    default: true
-  }]
-}
-```
-2. Extension auto-requests permissions when user visits the domain
-3. Blocking UI appears automatically
+Each board in `job-boards.js` defines `id`, `listingPaths`, `listingSelector` and `attributes` (keyword, company, job, promoted) built with `valueComposition` selectors and processors. Domains come from `optional_host_permissions` in the manifest, matched by board id.
 
 ## Adding a New Setting Toggle
 
-Follow the `RemoveHiddenJobsManager` pattern:
-1. Add checkbox to `popup.html`
-2. Create manager class in `popup/classes/` (handles storage sync)
-3. Import/instantiate in `job-board-popup.js`
-4. Add DOM attribute handling in `content/modules/job-listings.js`
-5. Add CSS rule in `content/content.css`
+1. Add a checkbox to `#display-settings` in `runtime/popup/popup.html`
+2. Add `{ storageKey, selector }` to `generalSettings` in `runtime/popup/settings/display-settings.js`
+3. Add `{ storageKey, attribute, defaultValue }` to `displaySettings` in `content/modules/job-listings.js`
+4. Add the CSS rule in `content/content.css`
+5. Register the key in `initializeStorage` (`runtime/modules/storage.js`)
 
 ## Commit Conventions
 

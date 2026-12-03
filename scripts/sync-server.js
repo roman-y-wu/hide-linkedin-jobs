@@ -14,7 +14,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE =
   process.env.SYNC_DATA_FILE ??
-  path.join(__dirname, "../extension/data/blocked-values.json");
+  path.join(__dirname, "../extension/chrome/data/blocked-values.json");
 const PORT = Number(process.env.SYNC_PORT ?? 3847);
 
 // Ensure data directory exists
@@ -34,13 +34,37 @@ function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
 
+// Blocked-values keys look like "linkedIn.company.blocked" (not ".blocked.backup")
 function isBlockedValuesKey(key) {
-  return key.endsWith("blockedJobAttributeValues");
+  return key.endsWith(".blocked");
+}
+
+// Pre-10.0 key names, e.g. JobAttributeManager.linkedIn.companyName.blockedJobAttributeValues
+const LEGACY_ATTRIBUTE_IDS = {
+  companyName: "company",
+  promotionalStatus: "promoted",
+  keyword: "keyword",
+  job: "job",
+};
+
+function toCurrentKeys(values) {
+  const current = {};
+  for (const [key, list] of Object.entries(values)) {
+    const legacy = key.match(
+      /^JobAttributeManager\.(\w+)\.(\w+)\.blockedJobAttributeValues$/
+    );
+    const newKey = legacy
+      ? `${legacy[1]}.${LEGACY_ATTRIBUTE_IDS[legacy[2]] ?? legacy[2]}.blocked`
+      : key;
+    if (!isBlockedValuesKey(newKey) || !Array.isArray(list)) continue;
+    current[newKey] = [...(current[newKey] ?? []), ...list];
+  }
+  return current;
 }
 
 function readDataFile() {
   try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    return toCurrentKeys(JSON.parse(fs.readFileSync(DATA_FILE, "utf8")));
   } catch {
     return {};
   }
@@ -88,8 +112,8 @@ function handleSync(req, res) {
     try {
       const data = JSON.parse(body);
       // Older extension builds post the whole storage object
-      const values = data.values ?? data;
-      const removed = data.removed ?? {};
+      const values = toCurrentKeys(data.values ?? data);
+      const removed = toCurrentKeys(data.removed ?? {});
 
       const { merged, added, dropped } = mergeBlockedValues(
         readDataFile(),

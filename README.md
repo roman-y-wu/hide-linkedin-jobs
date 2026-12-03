@@ -8,7 +8,7 @@ Filter out unwanted job listings on LinkedIn by company, keyword, or promoted st
 
 - "Block" buttons are added next to every listing. Click to hide unwanted jobs. By default, listings are hidden behind an overlay. You can completely remove them from view by enabling "Do not display hidden jobs".
 
-- Click a job's "block" button to hide all jobs from that company.
+- Click a job's "Block" button to choose whether to block that job's keyword, company, or the specific job (the default action can be changed in Settings > Block button action).
 
 - Click the toolbar button for additional options:
   - Block jobs by keyword (supports regular expressions like `/part[\s-]?time/i`)
@@ -20,9 +20,12 @@ Filter out unwanted job listings on LinkedIn by company, keyword, or promoted st
 ## **Features**
 
 - Block by company name
+- Block a specific job (company + job title)
 - Block by keyword or regex pattern
 - Block promoted/sponsored job listings
 - Hide jobs behind overlay or remove completely
+- Remove block buttons or hide all blocking symbols
+- Hide French-only jobs in Quebec
 - Backup and restore your settings
 - Dark mode support (follows system preference)
 
@@ -39,11 +42,15 @@ Your data remains completely private. All data is stored locally on your device 
 No build process required. Pure ES6 modules with vanilla JavaScript.
 
 To test changes:
-1. Load extension in Chrome: `chrome://extensions/` → Enable "Developer mode" → "Load unpacked" → select `extension/` folder
+1. Load extension in Chrome: `chrome://extensions/` → Enable "Developer mode" → "Load unpacked" → select `extension/chrome/` folder
 2. Click refresh icon after code changes
 3. Refresh LinkedIn job search page
 
 ## **Release Notes**
+
+### 10.0.3 (2026-12-02)
+- Synced with upstream Hide n' Seek 10.0.3: block options menu, block specific jobs, "Block button action" and "Remove block buttons" settings, improved LinkedIn listing detection, accessibility improvements
+- Code moved to `extension/chrome/`; settings now live in the popup's Settings > General
 
 ### 8.2.0 (2025-12-22)
 - Update listing detection for new LinkedIn layout
