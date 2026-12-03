@@ -19,6 +19,10 @@ const generalSettings = [
     selector: "[name='hide-french-only-jobs']",
   },
   {
+    storageKey: "highlightExperience",
+    selector: "[name='highlight-experience']",
+  },
+  {
     storageKey: "blockButtonAttribute",
     selector: "[name='block-button-attribute']",
     options: [

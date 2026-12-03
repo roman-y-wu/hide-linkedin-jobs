@@ -9,6 +9,7 @@
   const { addMessageListener } = messaging;
   const { checkBfcache, getTabStatus, sendTabStatus } = hnsStatus(jobBoard);
   const { addHns, removeHns } = await jobListings(jobBoard);
+  jobDescription.start();
 
   addMessageListener("get tab status", getTabStatus);
   window.addEventListener("pageshow", checkBfcache);

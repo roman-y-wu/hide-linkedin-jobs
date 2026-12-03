@@ -30,6 +30,7 @@ const install = async (details) => {
         "/content/modules/ui/hns-menu.js",
         "/content/modules/attribute-value-getter.js",
         "/content/modules/job-listings.js",
+        "/content/modules/job-description.js",
         "/content/modules/messaging.js",
         "/content/modules/status.js",
         "/content/content.js",

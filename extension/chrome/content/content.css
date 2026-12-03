@@ -561,3 +561,119 @@ html[data-hns-theme="dark"] .hns-container {
     --hns-duration: 0ms !important;
   }
 }
+
+/* ---------- Years of experience (job description) ----------
+   Painted with the CSS Custom Highlight API, so LinkedIn's own markup is
+   left untouched. Under 4 years green, 4 yellow, 5 orange, 6 and up red. */
+
+::highlight(hns-years-green) {
+  background-color: #b7e4c0;
+  color: #12331c;
+}
+
+::highlight(hns-years-yellow) {
+  background-color: #fbe58a;
+  color: #3b2f00;
+}
+
+::highlight(hns-years-orange) {
+  background-color: #ffbe7a;
+  color: #472200;
+}
+
+::highlight(hns-years-red) {
+  background-color: #ffa39b;
+  color: #4a0a05;
+}
+
+::highlight(hns-years-salary) {
+  background-color: #bcdcff;
+  color: #06294d;
+}
+
+.hns-experience {
+  align-items: center !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 8px 0 !important;
+}
+
+.hns-experience .hns-experience-empty {
+  background-color: #b7e4c0 !important;
+  border-radius: 6px !important;
+  color: #12331c !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  height: 24px !important;
+  line-height: 24px !important;
+  padding: 0 8px !important;
+}
+
+.hns-experience .hns-experience-chip {
+  border: 0 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  height: 24px !important;
+  letter-spacing: normal !important;
+  line-height: 24px !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  text-transform: none !important;
+}
+
+.hns-experience .hns-experience-chip:hover {
+  filter: brightness(0.95) !important;
+}
+
+.hns-experience .hns-experience-chip:focus-visible {
+  outline: 2px solid #2383e2 !important;
+  outline-offset: 2px !important;
+}
+
+.hns-experience .hns-experience-chip[data-hns-level="green"] {
+  background-color: #b7e4c0 !important;
+  color: #12331c !important;
+}
+
+.hns-experience .hns-experience-chip[data-hns-level="yellow"] {
+  background-color: #fbe58a !important;
+  color: #3b2f00 !important;
+}
+
+.hns-experience .hns-experience-chip[data-hns-level="orange"] {
+  background-color: #ffbe7a !important;
+  color: #472200 !important;
+}
+
+.hns-experience .hns-experience-chip[data-hns-level="red"] {
+  background-color: #ffa39b !important;
+  color: #4a0a05 !important;
+}
+
+.hns-experience .hns-experience-chip[data-hns-level="salary"] {
+  background-color: #bcdcff !important;
+  color: #06294d !important;
+}
+
+/* Placed in LinkedIn's own pill row under the job title: take its shape */
+.hns-experience[data-hns-placement="pills"] {
+  display: contents !important;
+}
+
+.hns-experience[data-hns-placement="pills"] .hns-experience-chip,
+.hns-experience[data-hns-placement="pills"] .hns-experience-empty {
+  border-radius: 24px !important;
+  box-sizing: border-box !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  padding: 0 12px !important;
+  white-space: nowrap !important;
+}

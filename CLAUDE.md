@@ -60,6 +60,7 @@ Content Scripts (job board pages)     Popup UI (extension icon click)
 - `runtime/modules/install.js` - Install/update: initializes storage, registers content scripts
 - `content/classes/attribute-blocker.js` - Core blocking logic per attribute type
 - `content/modules/job-listings.js` - Per-listing UI, display settings, fork features (dismissed jobs, French-only)
+- `content/modules/job-description.js` - Fork: expands the job description and highlights years of experience (green < 4, yellow 4, orange 5, red 6+)
 
 ## Key Patterns
 
@@ -68,7 +69,7 @@ Content Scripts (job board pages)     Popup UI (extension icon click)
 {jobBoardId}.{attributeId}.blocked          e.g. linkedIn.company.blocked, linkedIn.keyword.blocked
 {jobBoardId}.{attributeId}.blocked.backup
 removeHiddenJobs, removeBlockButtons, blockButtonAttribute   (upstream settings)
-hideSymbols, hideFrenchOnlyJobs                              (fork settings)
+hideSymbols, hideFrenchOnlyJobs, highlightExperience         (fork settings)
 ```
 `initializeStorage` deletes every key it does not know about (local and sync) on install, update and restore. **Any new setting must be registered in its `settings` array**, otherwise it is wiped on the next update.
 

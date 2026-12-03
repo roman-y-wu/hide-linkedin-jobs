@@ -53,6 +53,12 @@ const initializeStorage = async (storage) => {
       },
     },
     {
+      name: "highlightExperience",
+      getInitialValue() {
+        return true;
+      },
+    },
+    {
       name: "removeHiddenJobs",
       getInitialValue() {
         for (const jobBoardId of ["glassdoor", "indeed", "linkedIn"]) {
