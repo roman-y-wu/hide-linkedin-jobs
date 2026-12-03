@@ -12,8 +12,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_FILE = path.join(__dirname, "../extension/data/blocked-values.json");
-const PORT = 3847;
+const DATA_FILE =
+  process.env.SYNC_DATA_FILE ??
+  path.join(__dirname, "../extension/data/blocked-values.json");
+const PORT = Number(process.env.SYNC_PORT ?? 3847);
 
 // Ensure data directory exists
 const dataDir = path.dirname(DATA_FILE);
@@ -33,13 +35,46 @@ function setCorsHeaders(res) {
 }
 
 function isBlockedValuesKey(key) {
-  return key.includes("blockedJobAttributeValues") && !key.includes(".backup");
+  return key.endsWith("blockedJobAttributeValues");
 }
 
-function filterBlockedValues(data) {
-  return Object.fromEntries(
-    Object.entries(data).filter(([key]) => isBlockedValuesKey(key))
+function readDataFile() {
+  try {
+    return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeDataFile(data) {
+  const tempFile = `${DATA_FILE}.tmp`;
+  fs.writeFileSync(tempFile, JSON.stringify(data, null, 2) + "\n");
+  fs.renameSync(tempFile, DATA_FILE);
+}
+
+/**
+ * Merge incoming blocked values into the saved ones.
+ * Every incoming value is added; a saved value is only dropped when the
+ * extension reports it as explicitly unblocked (`removed`).
+ */
+function mergeBlockedValues(saved, values, removed) {
+  const merged = {};
+  const keys = new Set(
+    [...Object.keys(saved), ...Object.keys(values)].filter(isBlockedValuesKey)
   );
+  let added = 0;
+  let dropped = 0;
+
+  for (const key of [...keys].sort()) {
+    const before = new Set(saved[key] ?? []);
+    const after = new Set([...before, ...(values[key] ?? [])]);
+    for (const value of removed[key] ?? []) after.delete(value);
+    for (const value of after) if (!before.has(value)) added++;
+    for (const value of before) if (!after.has(value)) dropped++;
+    merged[key] = [...after].sort();
+  }
+
+  return { merged, added, dropped };
 }
 
 function handleSync(req, res) {
@@ -52,15 +87,27 @@ function handleSync(req, res) {
   req.on("end", () => {
     try {
       const data = JSON.parse(body);
-      const blockedValues = filterBlockedValues(data);
+      // Older extension builds post the whole storage object
+      const values = data.values ?? data;
+      const removed = data.removed ?? {};
 
-      fs.writeFileSync(DATA_FILE, JSON.stringify(blockedValues, null, 2));
+      const { merged, added, dropped } = mergeBlockedValues(
+        readDataFile(),
+        values,
+        removed
+      );
+      if (added || dropped) writeDataFile(merged);
 
       const timestamp = new Date().toLocaleTimeString();
-      console.log(`[${timestamp}] Synced ${Object.keys(blockedValues).length} storage keys`);
+      const counts = Object.values(merged)
+        .map((list) => list.length)
+        .join(" / ");
+      console.log(
+        `[${timestamp}] Synced: +${added} -${dropped} (totals ${counts})`
+      );
 
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ success: true }));
+      res.end(JSON.stringify({ success: true, added, removed: dropped }));
     } catch (error) {
       console.error("Sync error:", error.message);
       res.writeHead(400, { "Content-Type": "application/json" });
@@ -87,8 +134,8 @@ const server = http.createServer((req, res) => {
   res.end("Not found");
 });
 
-server.listen(PORT, () => {
-  console.log(`\n🔄 Sync server running at http://localhost:${PORT}`);
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`\n🔄 Sync server running at http://127.0.0.1:${PORT}`);
   console.log(`📁 Saving to: ${DATA_FILE}\n`);
   console.log("Waiting for extension sync...\n");
 });

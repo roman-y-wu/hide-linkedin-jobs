@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "sync": "node scripts/sync-server.js"
+    "sync": "node scripts/sync-server.js",
+    "sync:install": "node scripts/sync-agent.js install",
+    "sync:uninstall": "node scripts/sync-agent.js uninstall",
+    "sync:status": "node scripts/sync-agent.js status"
   }
 }

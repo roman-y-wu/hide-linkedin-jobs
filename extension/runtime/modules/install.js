@@ -1,6 +1,6 @@
 import { deChunkStorage } from "./storage.js";
 import { updateContentScriptRegistrations } from "./permissions.js";
-import { defaultBlockedValues } from "./defaults.js";
+import { getDefaultBlockedValues } from "./defaults.js";
 
 const install = async (details) => {
   const syncStorage = deChunkStorage(await chrome.storage.sync.get());
@@ -9,7 +9,7 @@ const install = async (details) => {
       await chrome.storage.local.set(syncStorage);
     } else {
       // Load default blocked values for new installs
-      await chrome.storage.local.set(defaultBlockedValues);
+      await chrome.storage.local.set(await getDefaultBlockedValues());
     }
   }
   updateContentScriptRegistrations({ reloadAllTabs: true });

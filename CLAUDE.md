@@ -10,10 +10,14 @@ Hide LinkedIn Jobs is a browser extension (Chrome/Firefox) that hides unwanted j
 
 **No build process** - Pure ES6 modules, no bundler or npm dependencies.
 
-**Development sync server:**
+**Development sync server** (saves blocked values to `extension/data/blocked-values.json`, which new installs load as their defaults):
 ```bash
-npm run sync  # Start file watcher for live reload during development
+npm run sync            # Run the sync server in the foreground
+npm run sync:install    # Keep it running in the background (macOS launchd, starts at login)
+npm run sync:uninstall  # Stop and remove the background server
+npm run sync:status     # Check whether the background server is running
 ```
+The server merges instead of overwriting: every value blocked in the extension is added to the file, and a value is removed only when it is explicitly unblocked. The extension pushes on every blocked-list change and each time its service worker starts, so blocks made while the server was down are caught up later.
 
 **To test changes:**
 1. Load extension in Chrome: `chrome://extensions/` → Enable "Developer mode" → "Load unpacked" → select `extension/` folder
