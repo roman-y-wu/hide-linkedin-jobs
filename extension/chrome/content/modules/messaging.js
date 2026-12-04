@@ -11,10 +11,12 @@ const messaging = (() => {
 
   const routeMessage = (message, sender, sendResponse) => {
     const responses = listeners.get(message.request);
-    if (responses)
-      responses.forEach((response) =>
-        response({ message, sender, sendResponse })
-      );
+    // Not started yet (a LinkedIn page that is not a listing page):
+    // close the channel instead of leaving the sender waiting
+    if (!responses) return false;
+    responses.forEach((response) =>
+      response({ message, sender, sendResponse })
+    );
     return true;
   };
 

@@ -24,7 +24,7 @@ The server merges instead of overwriting: every value blocked in the extension i
 2. Click refresh icon on extension card after code changes
 3. Refresh the LinkedIn jobs page
 
-**Manual testing required** - Test on actual LinkedIn Jobs pages (`/jobs/` paths only; content scripts are registered for `listingPaths`).
+**Manual testing required** - Test on actual LinkedIn Jobs pages (`/jobs/` paths only). Content scripts are registered for every LinkedIn page, because LinkedIn reaches `/jobs/` pages without a page load (e.g. from the feed); `content.js` waits until the URL matches `listingPaths` before it starts.
 
 ## Syncing with upstream
 

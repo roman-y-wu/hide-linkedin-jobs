@@ -244,6 +244,7 @@ const jobBoards = (() => {
 })();
 
 const matchPatterns = {
+  origins: jobBoards.flatMap((jobBoard) => jobBoard.matchPatterns.origins),
   listingPages: jobBoards.flatMap(
     (jobBoard) => jobBoard.matchPatterns.listingPages,
   ),

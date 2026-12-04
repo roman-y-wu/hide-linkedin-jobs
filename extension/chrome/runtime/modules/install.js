@@ -15,10 +15,17 @@ const install = async (details) => {
   if (isInstall && !Object.keys(storage).length)
     storage = await getDefaultBlockedValues();
   await initializeStorage(storage);
+  const registered = await chrome.scripting.getRegisteredContentScripts({
+    ids: ["hide-n-seek"],
+  });
+  if (registered.length)
+    await chrome.scripting.unregisterContentScripts({ ids: ["hide-n-seek"] });
   await chrome.scripting.registerContentScripts([
     {
       id: "hide-n-seek",
-      matches: matchPatterns.listingPages,
+      // Every page of the board, not only its listing pages: LinkedIn moves
+      // between pages without a page load, and content.js waits for one
+      matches: matchPatterns.origins,
       css: ["/content/content.css"],
       js: [
         "/content/classes/event-dispatcher.js",
