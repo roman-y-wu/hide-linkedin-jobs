@@ -89,6 +89,8 @@ const jobBoards = (() => {
     ".job-card-container__metadata-wrapper li," +
     "[data-view-name='job-card'] .artdeco-entity-lockup__caption";
 
+  const linkedInJobDetailsPane = "[data-sdui-screen*='JobDetails'] *";
+
   // LinkedIn only: this fork removed Glassdoor and Indeed
   const jobBoards = [
     {
@@ -103,9 +105,11 @@ const jobBoards = (() => {
         "li:has(.job-card-container, .job-search-card, .job-card-job-posting-card-wrapper, [data-job-id])," +
         "div > [data-view-name='job-card'] > a," +
         "div:has(> [data-view-name='job-search-job-card'])," +
-        "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div:not(:has(> a))," +
-        "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div > a," +
-        "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > a",
+        // On /jobs/search-results/ the job details pane is a LazyColumn too:
+        // keep its sections ("About the company", insights) out of listings
+        `[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div:not(:has(> a)):not(${linkedInJobDetailsPane}),` +
+        `[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div > a:not(${linkedInJobDetailsPane}),` +
+        `[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > a:not(${linkedInJobDetailsPane})`,
       logo: {
         src: "/assets/images/linkedin-logo.svg",
         alt: "LinkedIn's logo",
@@ -159,7 +163,8 @@ const jobBoards = (() => {
               selector:
                 ".job-card-list__footer-wrapper," +
                 ".job-card-container__footer-wrapper," +
-                "div > [data-view-name='job-card'] figure + div > div:last-child",
+                "div > [data-view-name='job-card'] figure + div > div:last-child," +
+                "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) figure + div > div:last-child",
               processors: [
                 {
                   process: "match",
