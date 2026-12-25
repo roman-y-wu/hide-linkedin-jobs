@@ -24,7 +24,7 @@ The server merges instead of overwriting: every value blocked in the extension i
 2. Click refresh icon on extension card after code changes
 3. Refresh the LinkedIn jobs page
 
-**Manual testing required** - Test on actual LinkedIn Jobs pages (`/jobs/` paths only). Content scripts are registered for every LinkedIn page, because LinkedIn reaches `/jobs/` pages without a page load (e.g. from the feed); `content.js` waits until the URL matches `listingPaths` before it starts.
+**Manual testing required** - Test on actual LinkedIn Jobs pages (`/jobs/` paths only). Content scripts are registered for every LinkedIn page, because LinkedIn reaches `/jobs/` pages without a page load (e.g. from the feed); `content.js` starts when the URL matches `listingPaths` and stops (removing its UI and observers) when the tab leaves them, so profiles and the feed are never touched.
 
 ## Syncing with upstream
 
@@ -60,7 +60,7 @@ Content Scripts (job board pages)     Popup UI (extension icon click)
 - `runtime/modules/install.js` - Install/update: initializes storage, registers content scripts
 - `content/classes/attribute-blocker.js` - Core blocking logic per attribute type
 - `content/modules/job-listings.js` - Per-listing UI, display settings, fork features (dismissed jobs, French-only)
-- `content/modules/job-description.js` - Fork: expands the job description and highlights years of experience (green < 4, yellow 4, orange 5, red 6+)
+- `content/modules/job-description.js` - Fork: expands the job description and highlights years of experience (green < 4, yellow 4, orange 5, red 6+) and salary, and adds grey chips for company industry and size how many people the company hired from the user's schools and employers, and LinkedIn's connections count (all read from the page: the "About the company" section, the Premium "hires candidates from" lines and the selected job's card)
 
 ## Key Patterns
 

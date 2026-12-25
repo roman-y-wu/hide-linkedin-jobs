@@ -82,6 +82,15 @@ const jobListings = async (jobBoard) => {
     anchorObservers.delete(jobListing);
     dismissedObservers.get(jobListing)?.disconnect();
     dismissedObservers.delete(jobListing);
+    // The listing may still be on the page (the extension stops when the tab
+    // leaves the job pages): leave no trace on it
+    hnsMap.get(jobListing)?.element.remove();
+    for (const attribute of [
+      "data-hns-job-listing",
+      "data-hns-too-small",
+      "data-hns-linkedin-dismissed",
+    ])
+      jobListing.removeAttribute(attribute);
     hnsMap.delete(jobListing);
   };
 

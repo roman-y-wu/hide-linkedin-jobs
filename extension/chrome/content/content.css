@@ -592,11 +592,39 @@ html[data-hns-theme="dark"] .hns-container {
 }
 
 .hns-experience {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 8px 0 !important;
+  width: 100% !important;
+}
+
+/* Under LinkedIn's pill row, whose container already spaces its children */
+.hns-experience[data-hns-placement="pills"] {
+  margin: 0 !important;
+}
+
+.hns-experience .hns-experience-row {
   align-items: center !important;
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 6px !important;
-  margin: 8px 0 !important;
+  min-height: 24px !important;
+}
+
+.hns-experience .hns-experience-label,
+.hns-experience .hns-experience-none {
+  color: inherit !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
+  font-size: 12px !important;
+  line-height: 24px !important;
+  opacity: 0.6 !important;
+}
+
+.hns-experience .hns-experience-label {
+  flex: 0 0 76px !important;
+  font-weight: 600 !important;
 }
 
 .hns-experience .hns-experience-empty {
@@ -661,19 +689,16 @@ html[data-hns-theme="dark"] .hns-container {
   color: #06294d !important;
 }
 
-/* Placed in LinkedIn's own pill row under the job title: take its shape */
-.hns-experience[data-hns-placement="pills"] {
-  display: contents !important;
+/* Company size and "who you know there": facts, not requirements */
+.hns-experience .hns-experience-chip[data-hns-level="info"] {
+  background-color: #e3e5e8 !important;
+  color: #1f2328 !important;
 }
 
-.hns-experience[data-hns-placement="pills"] .hns-experience-chip,
-.hns-experience[data-hns-placement="pills"] .hns-experience-empty {
-  border-radius: 24px !important;
-  box-sizing: border-box !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  height: 32px !important;
-  line-height: 32px !important;
-  padding: 0 12px !important;
-  white-space: nowrap !important;
+.hns-experience span.hns-experience-chip {
+  cursor: default !important;
+}
+
+.hns-experience span.hns-experience-chip:hover {
+  filter: none !important;
 }

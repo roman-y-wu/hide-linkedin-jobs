@@ -36,7 +36,7 @@ class ElementCollector {
 
     updateCollection(document.documentElement, add);
 
-    new MutationObserver((mutationRecords) => {
+    this.observer = new MutationObserver((mutationRecords) => {
       mutationRecords.forEach((mutationRecord) => {
         mutationRecord.addedNodes.forEach((addedNode) =>
           updateCollection(addedNode, add)
@@ -46,9 +46,21 @@ class ElementCollector {
           updateCollection(removedNode, remove)
         );
       });
-    }).observe(document.documentElement, {
+    });
+    this.observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
     });
+  }
+
+  // Stop watching and release every element; collect() can start again
+  stop() {
+    if (!this.started) return;
+    this.started = false;
+    this.observer.disconnect();
+    const elements = [...this.collection];
+    this.collection.clear();
+    elements.forEach((element) => this.onRemoved.dispatchEvent(element));
+    if (elements.length) this.onEmpty.dispatchEvent();
   }
 }
