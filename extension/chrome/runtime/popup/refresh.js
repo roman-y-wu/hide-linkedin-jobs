@@ -1,6 +1,7 @@
 import { getActiveTab } from "../modules/tabs.js";
 import { JobBoardPopup } from "./job-board/job-board.js";
 import { JobSearchPopup } from "./job-search/job-search.js";
+import { showPageStatus } from "./page-status.js";
 
 const refresh = async ({ message, sender }) => {
   const activeTab = await getActiveTab();
@@ -15,7 +16,10 @@ const refresh = async ({ message, sender }) => {
 
   if (!message || !message.data) {
     location.reload();
-  } else if (message.data.hasListings === false) {
+    return;
+  }
+  showPageStatus(message.data);
+  if (message.data.hasListings === false) {
     JobSearchPopup.start(activeTab);
   } else if (message.data.hasListings === true) {
     JobBoardPopup.start(message.data.jobBoard);

@@ -10,7 +10,12 @@ const getAttributeValueGetter = (() => {
     },
 
     subtract(text, { selector }, element) {
-      return text.replace(element.querySelector(selector)?.innerText || "", "");
+      const textToSubtract = element.querySelector(selector)?.innerText.trim();
+      if (!textToSubtract) return text;
+      // The last one: it comes after the listing's own text
+      const start = text.lastIndexOf(textToSubtract);
+      if (start === -1) return text;
+      return text.slice(0, start) + text.slice(start + textToSubtract.length);
     },
 
     addText(text, { textToAdd }, element) {
@@ -35,3 +40,11 @@ const getAttributeValueGetter = (() => {
     return valueComponents.join("");
   };
 })();
+
+// Fork: the job title, or "" when the layout has no known title. Only the first
+// line, because LinkedIn repeats the title for screen readers.
+const getJobTitle = (jobBoard, jobListing) => {
+  if (!jobBoard.titleSelector) return "";
+  const text = jobListing.querySelector(jobBoard.titleSelector)?.innerText;
+  return (text ?? "").trim().split(/\s*\n/)[0].replace(/\s+/g, " ");
+};

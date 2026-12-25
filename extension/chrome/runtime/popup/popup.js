@@ -9,6 +9,8 @@ import { getJobBoardByUrl } from "../modules/job-boards.js";
 import "./settings/settings.js";
 import { JobSearchPopup } from "./job-search/job-search.js";
 import { JobBoardPopup } from "./job-board/job-board.js";
+import { showPageStatus, watchPageStatus } from "./page-status.js";
+import "./manage-blocked.js";
 
 (async () => {
   addMessageListener("refresh popup", refresh);
@@ -21,8 +23,15 @@ import { JobBoardPopup } from "./job-board/job-board.js";
     jobBoard.matchPatterns.origins,
   );
   if (originPermissions === true) {
-    const { hasListings } = await getTabStatus(activeTab);
-    if (!hasListings) {
+    // A page that is busy or frozen must not keep the popup empty. It sends its
+    // status itself when it changes.
+    const tabStatus = await Promise.race([
+      getTabStatus(activeTab),
+      new Promise((resolve) => setTimeout(resolve, 1000, {})),
+    ]);
+    showPageStatus(tabStatus);
+    watchPageStatus();
+    if (!tabStatus.hasListings) {
       JobSearchPopup.start(activeTab);
     } else {
       JobBoardPopup.start(jobBoard);

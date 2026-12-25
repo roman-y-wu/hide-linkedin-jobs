@@ -9,7 +9,8 @@ const download = (url, fileName) => {
 };
 
 const upload = () => {
-  return new Promise((resolve, reject) => {
+  // Resolves with nothing when the file picker is cancelled
+  return new Promise((resolve) => {
     const tempFileInput = document.createElement("input");
     tempFileInput.type = "file";
     tempFileInput.accept = ".json";
@@ -18,7 +19,7 @@ const upload = () => {
       () => resolve(tempFileInput.files),
       { once: true }
     );
-    tempFileInput.addEventListener("cancel", reject, { once: true });
+    tempFileInput.addEventListener("cancel", () => resolve(), { once: true });
     tempFileInput.click();
     tempFileInput.remove();
   });

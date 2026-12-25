@@ -39,15 +39,21 @@ const animations = {
   },
 };
 
+const prefersReducedMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const animateButton = async (button, animation, colorScheme = "light") => {
   button.disabled = true;
   button.style.setProperty("opacity", "1");
-  await button.animate(
-    animations.button[animation].keyframes[colorScheme],
-    animations.button[animation].options
+  const { keyframes, options } = animations.button[animation];
+  const resultColor = keyframes[colorScheme].at(-1);
+  await (
+    prefersReducedMotion()
+      ? button.animate([resultColor, resultColor], 2000)
+      : button.animate(keyframes[colorScheme], options)
   ).finished;
   button.style.removeProperty("opacity");
   button.disabled = false;
 };
 
-export { animateButton };
+export { animateButton, prefersReducedMotion };

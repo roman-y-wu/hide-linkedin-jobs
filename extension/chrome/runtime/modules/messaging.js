@@ -9,12 +9,11 @@ const addMessageListener = (message, listener) => {
 };
 
 const routeMessage = (message, sender, sendResponse) => {
-  const responses = listeners.get(message.request);
-  if (responses)
-    responses.forEach((response) =>
-      response({ message, sender, sendResponse })
-    );
-  return true;
+  const responses = listeners.get(message.request) ?? [];
+  // true keeps the channel open, for a listener that replies later
+  return [...responses]
+    .map((response) => response({ message, sender, sendResponse }))
+    .includes(true);
 };
 
 chrome.runtime.onMessage.addListener(routeMessage);

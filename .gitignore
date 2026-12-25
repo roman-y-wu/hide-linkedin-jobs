@@ -1,1 +1,2 @@
 extension/chrome/data/*.tmp
+.sync-backups/

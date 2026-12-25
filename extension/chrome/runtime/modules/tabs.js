@@ -32,6 +32,7 @@ const defaultTabStatus = {
   blockedJobsCount: 0,
   hasListings: false,
   jobBoard: false,
+  health: "ok",
 };
 
 const getTabStatus = async (tab) => {
@@ -45,9 +46,26 @@ const getTabStatus = async (tab) => {
   }
 };
 
-const updateBadge = async (tab, { title, text, backgroundColor } = {}) => {
+// The selectors stopped matching. Not "!", which asks for a permission.
+const healthBadges = {
+  listings:
+    "Hide LinkedIn Jobs does not recognize the jobs on this page, so nothing is hidden. LinkedIn may have changed its layout.",
+  company:
+    "Hide LinkedIn Jobs cannot read the company names on this page, so blocked companies may still show. LinkedIn may have changed its layout.",
+};
+
+const updateBadge = async (
+  tab,
+  { title, text, backgroundColor, tabStatus } = {},
+) => {
   try {
-    const tabStatus = await getTabStatus(tab);
+    tabStatus = tabStatus || (await getTabStatus(tab));
+
+    if (healthBadges[tabStatus.health]) {
+      title = title || healthBadges[tabStatus.health];
+      text = text || "?";
+      backgroundColor = backgroundColor || [255, 140, 0, 255];
+    }
 
     title =
       title ||
@@ -80,18 +98,22 @@ const updateBadge = async (tab, { title, text, backgroundColor } = {}) => {
   } catch {}
 };
 
+// Settings that hide jobs, and so change the number on the badge
+const hidingSettings = ["hideFrenchOnlyJobs", "hideAppliedJobs", "hideViewedJobs"];
+
 const updateBadges = (changes) =>
   jobBoards
     .filter((jobBoard) =>
       Object.keys(changes).some(
         (key) =>
-          key.includes(jobBoard.id) &&
-          key.includes("blocked") &&
-          !key.endsWith(".backup"),
+          hidingSettings.includes(key) ||
+          (key.includes(jobBoard.id) &&
+            key.includes("blocked") &&
+            !key.endsWith(".backup")),
       ),
     )
     .map((jobBoard) => getJobBoardTabs({ jobBoardId: jobBoard.id }))
-    .forEach(async (tabs) => (await tabs).forEach(updateBadge));
+    .forEach(async (tabs) => (await tabs).forEach((tab) => updateBadge(tab)));
 
 const reloadTabs = async (tabs) => {
   tabs = tabs || (await getJobBoardTabs());
@@ -107,6 +129,43 @@ const reloadTabs = async (tabs) => {
       request: "refresh popup",
     });
   } catch {}
+};
+
+// LinkedIn tabs that were open outside the job pages when the extension was
+// installed, updated or allowed on the site have no working content script.
+// Reload them when they reach a job page, not at once: they may hold a
+// half-written message. One key per tab, so changes cannot overwrite others.
+const getStaleTabKey = (tabId) => `staleTab.${tabId}`;
+
+const rememberStaleTabs = async () => {
+  const tabs = await chrome.tabs.query({ url: matchPatterns.origins });
+  await chrome.storage.session.set(
+    Object.fromEntries(
+      tabs
+        .filter((tab) => !getJobBoardByUrl(tab.url))
+        .map((tab) => [getStaleTabKey(tab.id), true]),
+    ),
+  );
+};
+
+const forgetStaleTab = (tabId) =>
+  chrome.storage.session.remove(getStaleTabKey(tabId));
+
+const reloadingTabs = new Set();
+const reloadStaleTab = async (tabId, changeInfo, tab) => {
+  const jobBoard = getJobBoardByUrl(tab?.url);
+  if (!jobBoard || reloadingTabs.has(tabId)) return;
+  // One navigation sends several updates
+  reloadingTabs.add(tabId);
+  try {
+    const key = getStaleTabKey(tabId);
+    if (!(await chrome.storage.session.get(key))[key]) return;
+    if (!(await hasOriginPermissions(jobBoard.matchPatterns.origins))) return;
+    await forgetStaleTab(tabId);
+    await chrome.tabs.reload(tabId);
+  } finally {
+    reloadingTabs.delete(tabId);
+  }
 };
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
@@ -125,7 +184,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   } else {
     const jobBoardStatus = await getTabStatus(tab);
     if (!jobBoardStatus.hasListings) {
-      updateBadge(tab, { title: "", text: "" });
+      updateBadge(tab, { tabStatus: jobBoardStatus });
     }
   }
 });
@@ -133,7 +192,10 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 export {
   getActiveTab,
   getJobBoardTabs,
+  forgetStaleTab,
   getTabStatus,
+  reloadStaleTab,
+  rememberStaleTabs,
   updateBadge,
   updateBadges,
   reloadTabs,

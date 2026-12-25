@@ -14,10 +14,10 @@ const messaging = (() => {
     // Not started yet (a LinkedIn page that is not a listing page):
     // close the channel instead of leaving the sender waiting
     if (!responses) return false;
-    responses.forEach((response) =>
-      response({ message, sender, sendResponse })
-    );
-    return true;
+    // true keeps the channel open, for a listener that replies later
+    return [...responses]
+      .map((response) => response({ message, sender, sendResponse }))
+      .includes(true);
   };
 
   chrome.runtime.onMessage.addListener(routeMessage);

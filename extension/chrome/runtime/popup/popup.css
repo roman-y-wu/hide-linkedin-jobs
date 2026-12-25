@@ -7,8 +7,8 @@
   --surface: #f7f7f5;
   --surface-hover: #efefed;
   --ink: #37352f;
-  --ink-secondary: #787774;
-  --ink-tertiary: #a5a29a;
+  --ink-secondary: #696763;
+  --ink-tertiary: #73716b;
   --hairline: rgba(55, 53, 47, 0.09);
   --hairline-strong: rgba(55, 53, 47, 0.16);
   --accent: #2383e2;
@@ -20,16 +20,17 @@
 
   --tag-company-ink: #37352f;
   --tag-company-bg: rgba(55, 53, 47, 0.06);
-  --tag-keyword-ink: #448361;
+  --tag-keyword-ink: #366b4e;
   --tag-keyword-bg: #edf3ec;
-  --tag-job-ink: #337ea9;
+  --tag-job-ink: #28678b;
   --tag-job-bg: #e7f3f8;
-  --tag-promoted-ink: #cb912f;
+  --tag-promoted-ink: #8a5a00;
   --tag-promoted-bg: #fbf3db;
-  --tag-french-ink: #9065b0;
+  --tag-french-ink: #7d529c;
   --tag-french-bg: #f6f3f9;
 
   --switch-knob: #ffffff;
+  --switch-track: #8a8883;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23787774' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
 
   --radius-control: 6px;
@@ -48,7 +49,7 @@
     --surface-hover: #2c2c2c;
     --ink: rgba(255, 255, 255, 0.81);
     --ink-secondary: #9b9b9b;
-    --ink-tertiary: #6f6f6f;
+    --ink-tertiary: #8c8c8c;
     --hairline: rgba(255, 255, 255, 0.094);
     --hairline-strong: rgba(255, 255, 255, 0.13);
     --danger: #ff7369;
@@ -59,14 +60,16 @@
 
     --tag-company-ink: rgba(255, 255, 255, 0.81);
     --tag-company-bg: rgba(255, 255, 255, 0.07);
-    --tag-keyword-ink: #529e72;
+    --tag-keyword-ink: #7cc49a;
     --tag-keyword-bg: #243d30;
-    --tag-job-ink: #5e9fd0;
+    --tag-job-ink: #8bbde3;
     --tag-job-bg: #143a4e;
-    --tag-promoted-ink: #c19138;
+    --tag-promoted-ink: #e0b05a;
     --tag-promoted-bg: #564328;
-    --tag-french-ink: #9d68d3;
+    --tag-french-ink: #c49bec;
     --tag-french-bg: #3c2d49;
+
+    --switch-track: #757575;
 
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%239B9B9B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
   }
@@ -86,25 +89,32 @@ html {
   --document-width: 352px;
   background: var(--bg);
   font-size: 12px;
-  height: 124px;
+  height: 162px;
   width: var(--document-width);
+}
+
+html:not([data-job-board-id]):has(#page-health:not([hidden])) {
+  height: 229px;
 }
 
 html[data-job-board-id] {
   height: 540px;
 }
 
-/* Settings opened from the search view; from the board view the height stays. */
-html:not([data-job-board-id]):has(.options-container-settings:not(.invisible)) {
+/* Settings opened from the search view; from the board view the height stays.
+   #settings-toggle is only there to outweigh the page-health rule above. */
+html:not([data-job-board-id]):has(
+    main .options-container-settings:not(.invisible)
+  ):has(#settings-toggle) {
   height: 460px;
 }
 
 /* Permissions prompt (settings.js adds .invisible to it while settings are open). */
-html:has(
+html:not([data-job-board-id]):has(
     #permissions-request-container:not(.invisible)
       #request-permissions[data-permissions-needed]
   ) {
-  height: 212px;
+  height: 250px;
 }
 
 body {
@@ -136,6 +146,19 @@ h2 {
 
 p {
   margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 :focus-visible {
@@ -177,6 +200,7 @@ main:has(.options-container-settings:not(.invisible)) .app-title-settings {
   visibility: visible;
 }
 
+#back-button,
 #settings-toggle {
   color: var(--ink-secondary);
   display: grid;
@@ -187,6 +211,26 @@ main:has(.options-container-settings:not(.invisible)) .app-title-settings {
   width: 28px;
 }
 
+/* Only when the blocked list was opened with "Manage blocked list" */
+#back-button {
+  margin-left: -6px;
+}
+
+html:not([data-can-go-back]) #back-button,
+main:has(.options-container-settings:not(.invisible)) #back-button {
+  display: none;
+}
+
+#back-button svg {
+  height: 16px;
+  width: 16px;
+}
+
+#back-button + .app-title {
+  flex: 1;
+}
+
+#back-button:hover,
 #settings-toggle:hover {
   background: var(--surface-hover);
   color: var(--ink);
@@ -235,6 +279,16 @@ main:has(.warning) #settings-toggle::after {
   right: 0;
   top: 0;
   width: 9px;
+}
+
+/* The page no longer looks as expected (tabStatus.health) */
+#page-health {
+  background: var(--tag-promoted-bg);
+  color: var(--tag-promoted-ink);
+  flex: none;
+  font-size: 12px;
+  line-height: 17px;
+  padding: 8px var(--gutter);
 }
 
 /* ---------- View stack ---------- */
@@ -366,6 +420,7 @@ input[type="text"]:disabled {
 }
 
 .add-keyword-container,
+.filter-container,
 .job-name-search-container {
   align-items: center;
   background: var(--surface);
@@ -383,6 +438,7 @@ input[type="text"]:disabled {
 }
 
 .add-keyword-container:focus-within,
+.filter-container:focus-within,
 .job-name-search-container:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
@@ -467,6 +523,11 @@ input[type="text"]:disabled {
   width: 100%;
 }
 
+.manage-blocked-button {
+  flex: none;
+  width: 100%;
+}
+
 /* ---------- Permissions prompt ---------- */
 
 #permissions-request-container {
@@ -478,7 +539,7 @@ input[type="text"]:disabled {
   text-align: center;
 }
 
-html:has(#request-permissions[data-permissions-needed])
+html:not([data-job-board-id]):has(#request-permissions[data-permissions-needed])
   #permissions-request-container {
   display: flex;
 }
@@ -520,6 +581,10 @@ html:has(#request-permissions[data-permissions-needed])
   display: inline-flex;
 }
 
+#permissions-request-container .manage-blocked-button {
+  margin-top: 8px;
+}
+
 /* ---------- Job-board view ---------- */
 
 .options-container-job-board .job-board-name {
@@ -544,9 +609,38 @@ html:has(#request-permissions[data-permissions-needed])
   margin: var(--gutter) var(--gutter) 0;
 }
 
-.list-title {
+#keyword-hint {
+  color: var(--ink-tertiary);
   flex: none;
-  padding: 14px var(--gutter) 4px;
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  padding: 6px var(--gutter) 0;
+}
+
+#keyword-hint[data-error] {
+  color: var(--danger);
+}
+
+.list-header {
+  align-items: baseline;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  padding: 14px var(--gutter) 6px;
+}
+
+.list-count,
+.page-count {
+  color: var(--ink-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 2px;
+}
+
+.filter-container {
+  height: 28px;
+  margin: 0 var(--gutter) 6px;
 }
 
 .hidden-jobs-list-area {
@@ -597,6 +691,10 @@ html:has(#request-permissions[data-permissions-needed])
   padding: 6px 6px 6px 8px;
   text-align: left;
   width: 100%;
+}
+
+.hidden-job-button.filtered-out {
+  display: none;
 }
 
 .hidden-job-button:hover,
@@ -674,11 +772,8 @@ html:has(#request-permissions[data-permissions-needed])
   flex: none;
   height: 14px;
   margin: 2px 0;
-  opacity: 0.7;
   order: 2;
-  transition:
-    fill var(--ease),
-    opacity var(--ease);
+  transition: fill var(--ease);
   width: 14px;
 }
 
@@ -690,7 +785,6 @@ html:has(#request-permissions[data-permissions-needed])
 .hidden-job-button:hover svg,
 .hidden-job-button:focus-visible svg {
   fill: var(--ink);
-  opacity: 1;
 }
 
 .unhide-all-and-undo-buttons {
@@ -708,7 +802,7 @@ html:has(#request-permissions[data-permissions-needed])
   padding: 0 8px;
 }
 
-/* Undo only exists right after "Unhide all jobs"; until then it stays out of the way. */
+/* Undo only exists after "Unhide all jobs"; until then it stays out of the way. */
 #undo-unhide-all-jobs:disabled {
   display: none;
 }
@@ -774,10 +868,22 @@ html:has(#request-permissions[data-permissions-needed])
   cursor: pointer;
 }
 
+.toggle-container small {
+  color: var(--ink-tertiary);
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  padding-bottom: 7px;
+}
+
+.toggle-container > span {
+  padding-top: 7px;
+}
+
 /* Switch: the real checkbox, restyled (30x18 track). */
 input[type="checkbox"] {
   appearance: none;
-  background: var(--hairline-strong);
+  background: var(--switch-track);
   border-radius: 9px;
   cursor: pointer;
   flex: none;
@@ -847,7 +953,17 @@ select:hover {
   color: #ffffff;
 }
 
-/* Sync quota warning */
+.restore-result {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.restore-result:empty {
+  display: none;
+}
+
+/* Sync warning */
 .info-box {
   align-items: flex-start;
   border-radius: var(--radius-group);

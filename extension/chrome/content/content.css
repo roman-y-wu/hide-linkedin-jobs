@@ -17,6 +17,21 @@ html[data-hns-hide-symbols="true"] .hns-container {
   display: none !important;
 }
 
+/* In LazyColumn lists the listing sits inside a wrapper followed by an <hr>
+   (see listingSelector in job-boards.js): hide the wrapper and its line too.
+   Not with the sibling conditions of listingSelector: Chrome then restyles the
+   whole list for every card that is added. */
+html[data-hns-remove-hidden-jobs="true"] [data-component-type="LazyColumn"] div:has(
+  > [data-hns-job-listing]:only-child [data-hns-blocked-attribute],
+  > div:only-child > [data-hns-job-listing]:only-child [data-hns-blocked-attribute]
+),
+html[data-hns-remove-hidden-jobs="true"] [data-component-type="LazyColumn"] div:has(
+  > [data-hns-job-listing]:only-child [data-hns-blocked-attribute],
+  > div:only-child > [data-hns-job-listing]:only-child [data-hns-blocked-attribute]
+) + hr {
+  display: none !important;
+}
+
 /* Hide Block button on LinkedIn dismissed jobs */
 [data-hns-job-listing][data-hns-linkedin-dismissed] .hns-unblocked-job {
   display: none !important;
@@ -36,25 +51,26 @@ html[data-hns-remove-block-buttons="true"] .hns-block-button {
   --hns-surface: #f7f7f5 !important;
   --hns-surface-hover: #efefed !important;
   --hns-ink: #37352f !important;
-  --hns-ink-secondary: #787774 !important;
-  --hns-ink-tertiary: #a5a29a !important;
+  --hns-ink-secondary: #696763 !important;
+  --hns-ink-tertiary: #6f6e6b !important;
   --hns-hairline: rgba(55, 53, 47, 0.09) !important;
   --hns-hairline-strong: rgba(55, 53, 47, 0.16) !important;
   --hns-accent: #2383e2 !important;
   --hns-danger: #e03e3e !important;
+  --hns-danger-ink: #b42318 !important;
   --hns-danger-surface: rgba(224, 62, 62, 0.08) !important;
   --hns-danger-border: rgba(224, 62, 62, 0.4) !important;
   --hns-elevation: 0 4px 16px rgba(15, 15, 15, 0.1), 0 0 0 1px var(--hns-hairline) !important;
 
   --hns-tag-company-fg: #37352f !important;
   --hns-tag-company-bg: rgba(55, 53, 47, 0.06) !important;
-  --hns-tag-keyword-fg: #448361 !important;
+  --hns-tag-keyword-fg: #366b4e !important;
   --hns-tag-keyword-bg: #edf3ec !important;
-  --hns-tag-job-fg: #337ea9 !important;
+  --hns-tag-job-fg: #28678b !important;
   --hns-tag-job-bg: #e7f3f8 !important;
-  --hns-tag-promoted-fg: #cb912f !important;
+  --hns-tag-promoted-fg: #8a5a00 !important;
   --hns-tag-promoted-bg: #fbf3db !important;
-  --hns-tag-language-fg: #9065b0 !important;
+  --hns-tag-language-fg: #7d529c !important;
   --hns-tag-language-bg: #f6f3f9 !important;
 
   --hns-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
@@ -91,23 +107,24 @@ html[data-hns-theme="dark"] .hns-container {
   --hns-surface-hover: #2c2c2c !important;
   --hns-ink: rgba(255, 255, 255, 0.81) !important;
   --hns-ink-secondary: #9b9b9b !important;
-  --hns-ink-tertiary: #6f6f6f !important;
+  --hns-ink-tertiary: #9b9b9b !important;
   --hns-hairline: rgba(255, 255, 255, 0.094) !important;
   --hns-hairline-strong: rgba(255, 255, 255, 0.13) !important;
   --hns-danger: #ff7369 !important;
+  --hns-danger-ink: #ff7369 !important;
   --hns-danger-surface: rgba(255, 115, 105, 0.12) !important;
   --hns-danger-border: rgba(255, 115, 105, 0.45) !important;
   --hns-elevation: 0 4px 16px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--hns-hairline-strong) !important;
 
   --hns-tag-company-fg: rgba(255, 255, 255, 0.81) !important;
   --hns-tag-company-bg: rgba(255, 255, 255, 0.07) !important;
-  --hns-tag-keyword-fg: #529e72 !important;
+  --hns-tag-keyword-fg: #7cc49a !important;
   --hns-tag-keyword-bg: #243d30 !important;
-  --hns-tag-job-fg: #5e9fd0 !important;
+  --hns-tag-job-fg: #8bbde3 !important;
   --hns-tag-job-bg: #143a4e !important;
-  --hns-tag-promoted-fg: #c19138 !important;
+  --hns-tag-promoted-fg: #e0b05a !important;
   --hns-tag-promoted-bg: #564328 !important;
-  --hns-tag-language-fg: #9d68d3 !important;
+  --hns-tag-language-fg: #c49bec !important;
   --hns-tag-language-bg: #3c2d49 !important;
 }
 
@@ -169,7 +186,8 @@ html[data-hns-theme="dark"] .hns-container {
 /* Veil: a calm wash over a lightly blurred card, chips in one wrapping row. */
 .hns-container .hns-blocked-job {
   -webkit-backdrop-filter: blur(7px) !important;
-  align-content: center !important;
+  /* safe: chips that do not fit start at the top, where scrolling reaches them */
+  align-content: safe center !important;
   align-items: center !important;
   backdrop-filter: blur(7px) !important;
   background: var(--hns-veil) !important;
@@ -359,10 +377,9 @@ html[data-hns-theme="dark"] .hns-container {
   white-space: nowrap !important;
 }
 
-/* Attribute name as a muted prefix: "Company  Agoda" */
+/* Attribute name as a lighter prefix: "Company  Agoda" */
 .hns-container .hns-block-attribute-toggle-attribute {
   font-weight: 400 !important;
-  opacity: 0.62 !important;
 }
 
 .hns-container .hns-block-attribute-toggle-text {
@@ -542,6 +559,25 @@ html[data-hns-theme="dark"] .hns-container {
   opacity: 1 !important;
 }
 
+.hns-container .hns-menu input[type="text"][aria-invalid="true"] {
+  border-color: var(--hns-danger) !important;
+}
+
+.hns-container .hns-menu .hns-menu-error {
+  color: var(--hns-danger-ink) !important;
+  display: block !important;
+  font-family: var(--hns-font) !important;
+  font-size: 11px !important;
+  line-height: 14px !important;
+  overflow-wrap: anywhere !important;
+  padding: 4px 4px 2px !important;
+  white-space: normal !important;
+}
+
+.hns-container .hns-menu .hns-menu-error:empty {
+  display: none !important;
+}
+
 .hns-container[data-hns-job-board-id="glassdoor"]:has(.hns-menu) {
   z-index: 2 !important;
 }
@@ -591,6 +627,18 @@ html[data-hns-theme="dark"] .hns-container {
   color: #06294d;
 }
 
+/* Requirements such as French or a security clearance: strong when required,
+   pale when only preferred */
+::highlight(hns-years-required) {
+  background-color: #d5c4f7;
+  color: #2c1259;
+}
+
+::highlight(hns-years-preferred) {
+  background-color: #ece6fa;
+  color: #46307a;
+}
+
 .hns-experience {
   display: flex !important;
   flex: 0 0 auto !important;
@@ -623,7 +671,7 @@ html[data-hns-theme="dark"] .hns-container {
 }
 
 .hns-experience .hns-experience-label {
-  flex: 0 0 76px !important;
+  flex: 0 0 86px !important;
   font-weight: 600 !important;
 }
 
@@ -642,6 +690,7 @@ html[data-hns-theme="dark"] .hns-container {
 .hns-experience .hns-experience-chip {
   border: 0 !important;
   border-radius: 6px !important;
+  box-sizing: border-box !important;
   cursor: pointer !important;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
   font-size: 12px !important;
@@ -650,9 +699,14 @@ html[data-hns-theme="dark"] .hns-container {
   letter-spacing: normal !important;
   line-height: 24px !important;
   margin: 0 !important;
+  max-width: 100% !important;
   min-height: 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
   padding: 0 8px !important;
+  text-overflow: ellipsis !important;
   text-transform: none !important;
+  white-space: nowrap !important;
 }
 
 .hns-experience .hns-experience-chip:hover {
@@ -689,6 +743,23 @@ html[data-hns-theme="dark"] .hns-container {
   color: #06294d !important;
 }
 
+.hns-experience .hns-experience-chip[data-hns-level="required"] {
+  background-color: #d5c4f7 !important;
+  color: #2c1259 !important;
+}
+
+.hns-experience .hns-experience-chip[data-hns-level="preferred"] {
+  background-color: #ece6fa !important;
+  color: #46307a !important;
+}
+
+/* The company looks like a staffing agency */
+.hns-experience .hns-experience-chip[data-hns-level="warning"] {
+  background-color: #fff4d6 !important;
+  box-shadow: inset 0 0 0 1px #a86400 !important;
+  color: #6b3f00 !important;
+}
+
 /* Company size and "who you know there": facts, not requirements */
 .hns-experience .hns-experience-chip[data-hns-level="info"] {
   background-color: #e3e5e8 !important;
@@ -701,4 +772,25 @@ html[data-hns-theme="dark"] .hns-container {
 
 .hns-experience span.hns-experience-chip:hover {
   filter: none !important;
+}
+
+/* "Block company": a button that changes something, so it is outlined and does
+   not look like the filled facts beside it */
+.hns-experience .hns-experience-chip.hns-experience-action {
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1px currentColor !important;
+  color: #b42318 !important;
+}
+
+.hns-experience .hns-experience-chip.hns-experience-action:hover {
+  background-color: rgba(180, 35, 24, 0.08) !important;
+  filter: none !important;
+}
+
+html[data-hns-theme="dark"] .hns-experience .hns-experience-chip.hns-experience-action {
+  color: #ff8a80 !important;
+}
+
+html[data-hns-theme="dark"] .hns-experience .hns-experience-chip.hns-experience-action:hover {
+  background-color: rgba(255, 138, 128, 0.14) !important;
 }

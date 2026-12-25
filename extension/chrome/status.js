@@ -29,8 +29,14 @@ const backupButton = document.querySelector("#backup-button");
 backupButton.addEventListener("click", backup);
 
 const restoreButton = document.querySelector("#restore-button");
+const restoreResult = document.querySelector(".restore-result");
 restoreButton.addEventListener("click", async () => {
-  const restored = await restore();
+  const restored = await restore(
+    (error) => (restoreResult.textContent = error),
+  );
+  if (restored === null) return;
+  if (restored)
+    restoreResult.textContent = "Your settings and hidden jobs were restored.";
   animateButton(
     restoreButton,
     restored ? "success" : "failure",

@@ -11,7 +11,15 @@ const DEFAULTS_PATH = "data/blocked-values.json";
 const getDefaultBlockedValues = async () => {
   try {
     const response = await fetch(chrome.runtime.getURL(DEFAULTS_PATH));
-    return await response.json();
+    // The file can be edited by hand: only take lists of blocked values
+    return Object.fromEntries(
+      Object.entries((await response.json()) ?? {}).filter(
+        ([key, values]) =>
+          key.endsWith(".blocked") &&
+          Array.isArray(values) &&
+          values.every((value) => typeof value === "string"),
+      ),
+    );
   } catch (error) {
     console.error("[Defaults] Could not load default blocked values:", error);
     return {};

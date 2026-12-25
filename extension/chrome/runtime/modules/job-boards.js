@@ -71,6 +71,12 @@ const jobBoards = (() => {
     "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div > a figure + div > div:first-child * + *:nth-child(2):has(> p)," +
     "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > a figure + div > div:first-child * + *:nth-child(2):has(> p)";
 
+  // The p right before the company in the two data-view-name layouts, where
+  // titles have no class of their own
+  const linkedInViewNameTitleSelector =
+    "div > [data-view-name='job-card'] figure + div > div:first-child p:has(+ div > p)," +
+    "div > [data-view-name='job-search-job-card'] p:has(+ div > p)";
+
   // Used by the fork's "Hide French-only jobs (Quebec)" setting
   const linkedInJobTitleSelector =
     ".job-card-list__title," +
@@ -79,6 +85,7 @@ const jobBoards = (() => {
     ".job-card-job-posting-card-wrapper__title," +
     ".artdeco-entity-lockup__title > *:not(.visually-hidden)," +
     "[data-view-name='job-card'] .artdeco-entity-lockup__title a," +
+    `${linkedInViewNameTitleSelector},` +
     "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div:not(:has(> a)) figure + div > div:first-child div:first-child > p > span:nth-child(2)," +
     "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div > a figure + div > div:first-child *:nth-child(1):has(> p) > p > span:nth-child(2)," +
     "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > a figure + div > div:first-child *:nth-child(1):has(> p) > p > span:nth-child(2)";
@@ -150,6 +157,8 @@ const jobBoards = (() => {
             {
               selector:
                 ".artdeco-entity-lockup__title > *:not(.visually-hidden)," +
+                ".base-search-card__title," +
+                `${linkedInViewNameTitleSelector},` +
                 "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div:not(:has(> a)) figure + div > div:first-child div:first-child > p > span:nth-child(2)," +
                 "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > div > a figure + div > div:first-child *:nth-child(1):has(> p) > p > span:nth-child(2)," +
                 "[data-component-type=LazyColumn] :is(div:has(+ hr, + a), hr + div:last-child):has(figure) > a figure + div > div:first-child *:nth-child(1):has(> p) > p > span:nth-child(2)",

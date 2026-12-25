@@ -8,9 +8,11 @@
   - `extension/chrome/data/blocked-values.json` holds the default blocked values (see the dev sync server in `scripts/`).
 - `docs/` holds upstream's README and marketing assets.
 - `scripts/` holds the local dev sync server and its launchd helper.
+- `test/` holds the automated tests; `test/helpers/index.js` explains the fakes they use.
 
 ## Build, Test, and Development Commands
 - No build step or package manager is used; the code is plain ES6 modules.
+- `npm test` runs the automated tests (Node 24.5 or newer).
 - Local testing (manual):
   - Chrome: open `chrome://extensions/`, enable Developer Mode, click “Load unpacked”, select `extension/chrome/`.
   - After edits: click the refresh icon on the extension card, then refresh the job board tab.
@@ -22,8 +24,8 @@
 - Prefer descriptive identifiers for job board selectors and attributes (see `extension/chrome/runtime/modules/job-boards.js`).
 
 ## Testing Guidelines
-- There are no automated tests in this repo.
-- Manual testing is required on LinkedIn Jobs pages.
+- Run `npm test` before every commit; add a test for each fix in logic that needs no browser.
+- The tests use a fake `chrome` and no real page, so manual testing on LinkedIn Jobs pages is still required for selectors and layout.
 - Verify both popup UI behavior and in-page overlays for blocked listings.
 
 ## Commit & Pull Request Guidelines

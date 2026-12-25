@@ -12,6 +12,13 @@ class EventDispatcher {
   }
 
   dispatchEvent(event) {
-    this.listeners.forEach((listener) => listener(event));
+    // One failing listener must not stop the others or the sender
+    this.listeners.forEach((listener) => {
+      try {
+        listener(event);
+      } catch (error) {
+        console.error(error);
+      }
+    });
   }
 }

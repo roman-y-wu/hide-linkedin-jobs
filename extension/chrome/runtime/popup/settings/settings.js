@@ -10,14 +10,23 @@ settingsToggle.addEventListener("click", () => {
   settingsContainers.forEach((settingsContainer) =>
     settingsContainer.classList.toggle("invisible"),
   );
+  settingsToggle.setAttribute(
+    "aria-expanded",
+    settingsToggle.getAttribute("aria-expanded") !== "true",
+  );
 });
 
 const backupButton = document.querySelector("#backup-button");
 backupButton.addEventListener("click", backup);
 
 const restoreButton = document.querySelector("#restore-button");
+const restoreResult = document.querySelector(".restore-result");
 restoreButton.addEventListener("click", async () => {
-  const restored = await restore();
+  const restored = await restore(
+    (error) => (restoreResult.textContent = error),
+  );
+  if (restored === null) return;
+  if (restored) restoreResult.textContent = "Restored from file.";
   animateButton(restoreButton, restored ? "success" : "failure");
 });
 

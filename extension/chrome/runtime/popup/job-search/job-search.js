@@ -1,5 +1,7 @@
 import { initialStorage } from "../initial-storage.js";
+import { prefersReducedMotion } from "../../modules/animation.js";
 import { safeAwait } from "../../modules/utilities.js";
+import { announce } from "../announce.js";
 import { getJobBoardById } from "../../modules/job-boards.js";
 import {
   hasOriginPermissions,
@@ -86,21 +88,29 @@ class JobSearchPopup {
     this.jobBoardSelectorElements.forEach(
       ({ input }) => (input.disabled = true),
     );
+    // Once disabled the input is empty, and what it held is already saved
+    if (!this.jobNameSearchContainerInput.disabled)
+      this.savedUserInput = this.jobNameSearchContainerInput.value;
     this.jobNameSearchContainerInput.disabled = true;
     this.jobNameSearchContainerButton.disabled = true;
     this.jobNameSearchContainerInput.placeholder = textInputPlaceholder;
-    this.savedUserInput = this.jobNameSearchContainerInput.value;
     this.jobNameSearchContainerInput.value = "";
   }
 
-  static enableInputs(textInputValue = this.savedUserInput) {
+  // Also runs while the user is typing, when the page reports its status: only
+  // touch the text and the focus if the input was disabled
+  static enableInputs() {
+    const wasDisabled = this.jobNameSearchContainerInput.disabled;
     this.jobBoardSelectorElements.forEach(
       ({ input }) => (input.disabled = false),
     );
-    this.jobNameSearchContainerInput.value = textInputValue;
-    this.jobNameSearchContainerInput.disabled = false;
+    if (wasDisabled) {
+      this.jobNameSearchContainerInput.value = this.savedUserInput;
+      this.savedUserInput = "";
+      this.jobNameSearchContainerInput.disabled = false;
+    }
     this.updateSearchButton();
-    this.updateSelectedJobBoard();
+    this.updateSelectedJobBoard({ focusInput: wasDisabled });
   }
 
   static updateInputsBasedOnConnectivity() {
@@ -113,10 +123,21 @@ class JobSearchPopup {
 
   static async flashError(errorMessage) {
     this.jobNameSearchContainerInput.placeholder = errorMessage;
+    announce(errorMessage);
+
+    const errorColor = { backgroundColor: "hsl(0, 100%, 85%, 0.9)" };
+    if (prefersReducedMotion()) {
+      // The message is replaced when this ends, so it has to stay a while
+      await this.jobNameSearchContainerInput.animate(
+        [errorColor, errorColor],
+        2000,
+      ).finished;
+      return this.updateInputsBasedOnConnectivity();
+    }
 
     const keyframes = [
       { backgroundColor: "hsl(0, 0%, 100%, 0.3)" },
-      { backgroundColor: "hsl(0, 100%, 85%, 0.9)" },
+      errorColor,
     ];
 
     const options = {

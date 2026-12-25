@@ -41,16 +41,16 @@ const hnsToggle = {
 
     const label = `${jobAttributeName}: ${jobAttributeValue}`;
 
+    // The label names the action, so it changes with the state. No aria-pressed:
+    // "Unblock, pressed" would say the opposite.
     const toggleOn = () => {
       element.setAttribute("data-hns-blocked-attribute", "");
       element.setAttribute("aria-label", `Unblock: ${label}`);
-      element.setAttribute("aria-pressed", "true");
     };
 
     const toggleOff = () => {
       element.removeAttribute("data-hns-blocked-attribute");
       element.setAttribute("aria-label", `Block: ${label}`);
-      element.setAttribute("aria-pressed", "false");
       if (removeOnToggleOff) removeToggle();
     };
 

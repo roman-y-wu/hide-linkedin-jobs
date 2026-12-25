@@ -6,14 +6,15 @@
   --surface: #f7f7f5;
   --surface-hover: #efefed;
   --ink: #37352f;
-  --ink-secondary: #787774;
-  --ink-tertiary: #a5a29a;
+  --ink-secondary: #696763;
+  --ink-tertiary: #73716b;
   --hairline: rgba(55, 53, 47, 0.09);
   --hairline-strong: rgba(55, 53, 47, 0.16);
   --accent: #2383e2;
-  --positive: #448361;
+  --positive: #366b4e;
   --on-ink: #ffffff;
   --knob: #ffffff;
+  --switch-track: #8a8883;
 
   color-scheme: light dark;
 }
@@ -25,11 +26,12 @@
     --surface-hover: #2c2c2c;
     --ink: rgba(255, 255, 255, 0.81);
     --ink-secondary: #9b9b9b;
-    --ink-tertiary: #6f6f6f;
+    --ink-tertiary: #8c8c8c;
     --hairline: rgba(255, 255, 255, 0.094);
     --hairline-strong: rgba(255, 255, 255, 0.13);
-    --positive: #529e72;
+    --positive: #7cc49a;
     --on-ink: #191919;
+    --switch-track: #757575;
   }
 }
 
@@ -230,6 +232,16 @@ button.enabled::before {
   color: var(--on-ink);
 }
 
+.restore-result:empty {
+  display: none;
+}
+
+.restore-result {
+  color: var(--ink-secondary);
+  font-size: 14px;
+  margin-top: 10px;
+}
+
 /* Grouped rows (Data, Preferences) */
 
 .group {
@@ -272,7 +284,7 @@ button.enabled::before {
 
 input[type="checkbox"] {
   appearance: none;
-  background: var(--hairline-strong);
+  background: var(--switch-track);
   border-radius: 9px;
   cursor: pointer;
   flex: none;

@@ -1,10 +1,18 @@
-import { initialStorage } from "../initial-storage.js";
+import { prefersReducedMotion } from "../../modules/animation.js";
+import { keywordPattern } from "../../modules/keyword-pattern.js";
+import { announce } from "../announce.js";
+import { blockValue, matchesFilter, unblockValue } from "./blocked-values.js";
 
 class HiddenJobsListManager {
   jobAttributeValuesContainer = document.querySelector(".hidden-jobs-list");
   jobAttributeValueSelector = ".hidden-job-button";
   nothingHiddenElement = document.querySelector(".nothing-hidden-message");
   addKeywordInput = document.querySelector("input[name='add-keyword']");
+  keywordHint = document.querySelector("#keyword-hint");
+  keywordHintText = this.keywordHint.textContent;
+  filterContainer = document.querySelector(".filter-container");
+  filterInput = document.querySelector("input[name='filter-blocked']");
+  countElement = document.querySelector(".list-count");
 
   constructor(jobBoard) {
     this.jobBoard = jobBoard;
@@ -21,30 +29,88 @@ class HiddenJobsListManager {
       if (changesIncludesBlockedValues) this.updateJobsPopupList();
     });
 
-    this.addKeywordInput.addEventListener("keydown", async (keyboardEvent) => {
-      if (keyboardEvent.key === "Enter" && !keyboardEvent.repeat) {
-        const trimmedValue = this.addKeywordInput.value.trim();
-        if (!trimmedValue) return;
-        this.addKeywordInput.value = "";
-        const storageUpdated = await this.updateStorage(
-          "keyword",
-          trimmedValue,
-          "block",
-        );
-        if (!storageUpdated) {
-          const alreadyAddedElement =
-            this.jobAttributeValuesContainer.querySelector(
-              `[data-job-attribute="keyword"][data-job-attribute-value="${trimmedValue}"]`,
-            );
-          alreadyAddedElement.scrollIntoView({ block: "center" });
-          alreadyAddedElement.animate(
-            ...this.getPopupListChangeAnimation("attention"),
-          );
-        }
-      }
+    this.addKeywordInput.addEventListener("keydown", (keyboardEvent) => {
+      if (keyboardEvent.key === "Enter" && !keyboardEvent.repeat)
+        this.addKeyword();
+    });
+    this.addKeywordInput.addEventListener("input", () =>
+      this.showKeywordError(""),
+    );
+    this.filterInput.addEventListener("input", () => {
+      this.updateListState();
+      announce(this.countElement.textContent);
     });
 
-    this.updateJobsPopupList(initialStorage);
+    // Not initialStorage: the list can be opened long after the popup
+    this.updateJobsPopupList();
+  }
+
+  async addKeyword() {
+    const keyword = this.addKeywordInput.value.trim();
+    if (!keyword) return;
+
+    const error = keywordPattern.validate(keyword);
+    this.showKeywordError(error);
+    if (error) return;
+
+    this.addKeywordInput.value = "";
+    this.filterInput.value = "";
+    this.updateListState();
+
+    this.scrollIntoView = {
+      jobAttribute: "keyword",
+      jobAttributeValue: keyword,
+    };
+    if (await blockValue(this.jobBoard.id, "keyword", keyword)) {
+      announce(`Blocked ${keyword}`);
+      return;
+    }
+    this.scrollIntoView = {};
+    announce(`${keyword} is already blocked`);
+    const alreadyAddedElement = this.findElement("keyword", keyword);
+    alreadyAddedElement?.scrollIntoView({ block: "center" });
+    alreadyAddedElement?.animate(
+      ...this.getPopupListChangeAnimation("attention"),
+    );
+  }
+
+  showKeywordError(error) {
+    this.keywordHint.textContent = error || this.keywordHintText;
+    this.keywordHint.toggleAttribute("data-error", Boolean(error));
+    this.addKeywordInput.setAttribute("aria-invalid", Boolean(error));
+    if (error) announce(error);
+  }
+
+  findElement(jobAttribute, jobAttributeValue) {
+    return this.getJobAttributeValueElementsInPopupList().find(
+      (element) =>
+        element.getAttribute("data-job-attribute") === jobAttribute &&
+        element.getAttribute("data-job-attribute-value") === jobAttributeValue,
+    );
+  }
+
+  updateListState() {
+    const elements = this.getJobAttributeValueElementsInPopupList();
+    const filter = this.filterInput.value;
+    let shown = 0;
+    for (const element of elements) {
+      const matches = matchesFilter(
+        element.getAttribute("data-job-attribute-value"),
+        filter,
+      );
+      element.classList.toggle("filtered-out", !matches);
+      if (matches) shown++;
+    }
+
+    this.countElement.textContent = filter.trim()
+      ? `${shown} of ${elements.length}`
+      : elements.length || "";
+    // Stays while it has text, or an active filter could not be removed
+    this.filterContainer.hidden = !elements.length && !filter;
+    this.nothingHiddenElement.textContent = elements.length
+      ? "No match"
+      : "Nothing blocked yet";
+    this.nothingHiddenElement.toggleAttribute("data-list-is-empty", !shown);
   }
 
   getJobAttributeValuesFromStorage(jobAttribute, storage) {
@@ -132,6 +198,7 @@ class HiddenJobsListManager {
         jobAttributeValueElementsFromPopupList,
       ),
     );
+    this.updateListState();
   }
 
   async getBlockedValuesFromStorage(storage) {
@@ -197,8 +264,9 @@ class HiddenJobsListManager {
       paddingTop: "0",
     };
 
+    const reducedMotion = prefersReducedMotion();
     const options = {
-      duration: 200,
+      duration: reducedMotion ? 0 : 200,
       easing: "ease-out",
       fill: "forwards",
     };
@@ -207,6 +275,9 @@ class HiddenJobsListManager {
       return [[collapsed, expanded], options];
     } else if (change === "remove") {
       return [[expanded, collapsed], options];
+    } else if (change === "attention" && reducedMotion) {
+      const highlighted = { backgroundColor: "var(--surface-hover)" };
+      return [[highlighted, highlighted], { duration: 1500 }];
     } else if (change === "attention") {
       return [
         [
@@ -231,67 +302,6 @@ class HiddenJobsListManager {
     }
   }
 
-  async updateStorage(jobAttribute, jobAttributeValue, action) {
-    const storageBlockedValues = Object.entries(
-      await this.getBlockedValuesFromStorage(),
-    );
-
-    if (action === "unblock" && !storageBlockedValues.length) {
-      return;
-    } else if (action === "block") {
-      const key = `${this.jobBoard.id}.${jobAttribute}.blocked`;
-      if (
-        !storageBlockedValues.some(
-          ([storageBlockedValueKey]) => storageBlockedValueKey === key,
-        )
-      ) {
-        storageBlockedValues.push([key, []]);
-      }
-    }
-
-    let alreadyBlocked;
-    let clearBackups;
-    const storageChangesToSet = Object.fromEntries([
-      ...storageBlockedValues.map(([storageKey, blockedValues]) => {
-        const valueIsNotAnArray = !Array.isArray(blockedValues);
-        const keyDoesntMatchJobAttribute = !storageKey.includes(jobAttribute);
-        if (valueIsNotAnArray || keyDoesntMatchJobAttribute) {
-          return [storageKey, blockedValues];
-        } else {
-          if (action === "unblock") {
-            return [
-              storageKey,
-              blockedValues.filter(
-                (blockedValue) => blockedValue !== jobAttributeValue,
-              ),
-            ];
-          } else if (action === "block") {
-            if (blockedValues.includes(jobAttributeValue)) {
-              alreadyBlocked = true;
-              return [storageKey, blockedValues];
-            } else {
-              clearBackups = true;
-              return [storageKey, blockedValues.concat(jobAttributeValue)];
-            }
-          }
-        }
-      }),
-    ]);
-
-    if (clearBackups) {
-      Object.keys(storageChangesToSet).forEach(
-        (key) => (storageChangesToSet[`${key}.backup`] = []),
-      );
-    }
-
-    if (action === "block" && alreadyBlocked) {
-      return false;
-    } else {
-      this.scrollIntoView = { jobAttribute, jobAttributeValue };
-      return chrome.storage.local.set(storageChangesToSet).then(() => true);
-    }
-  }
-
   async addJobAttributeValueToList(jobAttributeValue, jobAttribute) {
     const listElements = this.getJobAttributeValueElementsInPopupList();
 
@@ -303,16 +313,15 @@ class HiddenJobsListManager {
     );
     if (alreadyInList) return;
 
-    this.nothingHiddenElement.removeAttribute("data-list-is-empty");
-
     const jobAttributeValueElement = this.createElementForJobAttributeValue(
       jobAttribute,
       jobAttributeValue,
     );
 
-    jobAttributeValueElement.addEventListener("click", () =>
-      this.updateStorage(jobAttribute, jobAttributeValue, "unblock"),
-    );
+    jobAttributeValueElement.addEventListener("click", async () => {
+      await unblockValue(this.jobBoard.id, jobAttribute, jobAttributeValue);
+      announce(`Unblocked ${jobAttributeValue}`);
+    });
 
     const listElementsValues = listElements.map((listElement) =>
       listElement.getAttribute("data-job-attribute-value"),
@@ -363,44 +372,32 @@ class HiddenJobsListManager {
   }
 
   async removeJobAttributeValueFromList(jobAttributeValue, jobAttribute) {
-    const jobAttributeValueElementsInPopupList =
-      this.getJobAttributeValueElementsInPopupList();
-
-    if (!jobAttributeValueElementsInPopupList.length) return;
-
-    const jobAttributeValuesInPopupList = this.getElementJobAttributeValue(
+    const jobAttributeValueElementToRemove = this.findElement(
       jobAttribute,
-      jobAttributeValueElementsInPopupList,
+      jobAttributeValue,
     );
-
-    const jobAttributeValueIsNotInPopupList =
-      !jobAttributeValuesInPopupList.includes(jobAttributeValue);
-
-    if (jobAttributeValueIsNotInPopupList) return;
-
-    const jobAttributeValueElementToRemove =
-      jobAttributeValueElementsInPopupList.find(
-        (element) =>
-          element.getAttribute("data-job-attribute") === jobAttribute &&
-          element.getAttribute("data-job-attribute-value") ===
-            jobAttributeValue,
-      );
 
     if (!jobAttributeValueElementToRemove) return;
 
+    if (jobAttributeValueElementToRemove === document.activeElement)
+      this.focusNeighbour(jobAttributeValueElementToRemove);
     jobAttributeValueElementToRemove.classList.add("removing");
     await jobAttributeValueElementToRemove.animate(
       ...this.getPopupListChangeAnimation("remove"),
     ).finished;
 
     jobAttributeValueElementToRemove.remove();
+  }
 
-    const listIsEmpty = !document.querySelectorAll(
-      this.jobAttributeValueSelector,
-    ).length;
-
-    if (listIsEmpty)
-      this.nothingHiddenElement.setAttribute("data-list-is-empty", "");
+  // Otherwise the keyboard focus would go back to the top of the popup
+  focusNeighbour(element) {
+    const elements = this.getJobAttributeValueElementsInPopupList().filter(
+      (listElement) => !listElement.classList.contains("filtered-out"),
+    );
+    const index = elements.indexOf(element);
+    const neighbour =
+      elements[index + 1] ?? elements[index - 1] ?? this.addKeywordInput;
+    neighbour.focus();
   }
 }
 

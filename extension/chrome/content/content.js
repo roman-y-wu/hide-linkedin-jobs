@@ -37,10 +37,14 @@
       }, 1000);
     });
 
-  let jobBoard = await getJobBoard();
+  let jobBoard;
   while (!jobBoard) {
-    await waitForUrlChange();
+    // Left over from before the extension was reloaded
+    if (!chrome.runtime?.id) return;
+    const url = location.href;
     jobBoard = await getJobBoard();
+    // The tab may have moved on during the request: ask again right away
+    if (!jobBoard && location.href === url) await waitForUrlChange();
   }
 
   const isListingPage = () =>
@@ -50,7 +54,8 @@
 
   const { addMessageListener } = messaging;
   const { checkBfcache, getTabStatus, sendTabStatus } = hnsStatus(jobBoard);
-  const { addHns, removeHns } = await jobListings(jobBoard);
+  const { addHns, removeHns, updateOpenJob, companyBlocker } =
+    await jobListings(jobBoard, sendTabStatus);
 
   addMessageListener("get tab status", getTabStatus);
   window.addEventListener("pageshow", checkBfcache);
@@ -67,10 +72,11 @@
   let running = false;
   const update = () => {
     const shouldRun = isListingPage();
+    if (shouldRun) updateOpenJob();
     if (shouldRun === running) return;
     running = shouldRun;
     if (running) {
-      jobDescription.start();
+      jobDescription.start(companyBlocker);
       listingCollector.collect(jobBoard.listingSelector);
     } else {
       jobDescription.stop();
